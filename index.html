@@ -41,17 +41,22 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{
+  -webkit-text-size-adjust:100%;
+  min-height:100%;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(245,106,31,.28) 0%, rgba(245,106,31,0) 55%) no-repeat,
+    radial-gradient(90% 45% at 50% 0%, rgba(255,214,10,.14) 0%, rgba(255,214,10,0) 60%) no-repeat,
+    linear-gradient(165deg, var(--navy) 0%, var(--navy2) 62%, #0d1c3d 100%) no-repeat;
+  background-size:cover;
+  background-color:var(--navy);
+}
 body{
   margin:0;
   min-height:100vh;
   color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
-  background:
-    radial-gradient(120% 60% at 50% -10%, rgba(245,106,31,.28) 0%, rgba(245,106,31,0) 55%),
-    radial-gradient(90% 45% at 50% 0%, rgba(255,214,10,.14) 0%, rgba(255,214,10,0) 60%),
-    linear-gradient(165deg, var(--navy) 0%, var(--navy2) 62%, #0d1c3d 100%);
-  background-attachment:fixed;
+  background:transparent;
   -webkit-font-smoothing:antialiased;
   word-break:keep-all;
 }
@@ -82,7 +87,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .profile{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:13px;
   padding:26px 2px 22px;
 }
 .avatar{
@@ -97,7 +102,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .profile__text{min-width:0;flex:1 1 auto}
 .profile__name{
   margin:0 0 5px;
-  font-size:20px;font-weight:800;letter-spacing:-.5px;
+  font-size:18.5px;font-weight:800;letter-spacing:-.6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .profile__bio{
   margin:0;
@@ -105,9 +111,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   color:var(--txt-dim);
   letter-spacing:-.2px;
 }
-.profile__actions{display:flex;gap:8px;flex:0 0 auto}
+.profile__actions{display:flex;gap:7px;flex:0 0 auto}
 .icon-btn{
-  width:44px;height:44px;
+  width:42px;height:42px;
   display:grid;place-items:center;
   border-radius:50%;
   background:var(--glass);
@@ -148,7 +154,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card__thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 @media (hover:hover){.card:hover .card__thumb img{transform:scale(1.05)}}
 .card__badge{
-  position:absolute;top:7px;left:7px;
+  position:absolute;top:7px;right:7px;
   padding:3px 7px;border-radius:7px;
   font-size:10px;font-weight:800;letter-spacing:-.1px;
   background:rgba(6,12,26,.72);
@@ -201,6 +207,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 }
 .btn-primary:active{transform:scale(.978);box-shadow:0 4px 14px rgba(245,106,31,.3)}
 .btn-primary[disabled]{filter:grayscale(.35) brightness(.86);box-shadow:none}
+.btn-primary.is-idle{filter:grayscale(.28) brightness(.9);box-shadow:0 6px 16px rgba(0,0,0,.28)}
 .btn-ghost{
   display:inline-flex;align-items:center;justify-content:center;
   width:100%;min-height:46px;
@@ -421,8 +428,8 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
       <span class="count" id="count">0/300</span>
     </div>
     <div class="modal__actions">
-      <button class="btn-primary" id="sendQ">질문 복사하고 3화 댓글에 남기기 🏈</button>
-      <button class="btn-ghost" id="justWatch">그냥 3화 보러 가기</button>
+      <a class="btn-primary" id="sendQ" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">질문 복사하고 3화 댓글에 남기기 🏈</a>
+      <a class="btn-ghost" id="justWatch" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">그냥 3화 보러 가기</a>
     </div>
     <p class="modal__hint">복사만 되고 어디에도 자동 전송되지 않아요.</p>
   </div>
@@ -433,7 +440,6 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
 <script>
 (function(){
   "use strict";
-  var EP3_URL = "https://www.youtube.com/watch?v=m7k88-pFPwU";
   var $ = function(id){ return document.getElementById(id); };
   var modal = $("modal"), q = $("q"), count = $("count"), toast = $("toast");
   var lastFocus = null, toastTimer = null;
@@ -496,29 +502,28 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
 
   q.addEventListener("input", function(){
     count.textContent = q.value.length + "/300";
-    $("sendQ").disabled = q.value.trim().length === 0;
+    $("sendQ").classList.toggle("is-idle", q.value.trim().length === 0);
   });
-  $("sendQ").disabled = true;
+  $("sendQ").classList.add("is-idle");
 
-  /* 질문 복사 → 3화 댓글창 */
-  $("sendQ").addEventListener("click", function(){
+  /* 질문 복사 → 3화 댓글창 (링크는 그대로 기본 동작으로 새 창 열림) */
+  $("sendQ").addEventListener("click", function(e){
     var text = q.value.trim();
     if (!text){
+      e.preventDefault();
       q.classList.add("shake");
       setTimeout(function(){ q.classList.remove("shake"); }, 360);
       showToast("질문을 먼저 적어주세요 ✏️");
+      q.focus();
       return;
     }
-    copyText(text).then(function(){
-      showToast("질문을 복사했어요! 댓글창에 붙여넣기만 하세요 🏈");
-      closeModal();
-      setTimeout(function(){ window.open(EP3_URL, "_blank", "noopener"); }, 700);
-    });
+    copyText(text);
+    showToast("질문을 복사했어요! 댓글창에 붙여넣기만 하세요 🏈");
+    setTimeout(closeModal, 120);
   });
 
   $("justWatch").addEventListener("click", function(){
-    closeModal();
-    window.open(EP3_URL, "_blank", "noopener");
+    setTimeout(closeModal, 120);
   });
 
   /* 링크 공유 */
