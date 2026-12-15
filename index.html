@@ -181,6 +181,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .card__meta{font-size:10.5px;color:var(--txt-dim2);letter-spacing:-.1px}
+.card__meta .tag-new{font-style:normal;font-weight:800;color:var(--gold);margin-left:3px}
+
+@media (max-width:400px){
+  .avatar{width:66px;height:66px}
+  .profile{gap:11px;padding:22px 0 18px}
+  .profile__name{font-size:16.5px}
+  .profile__bio{font-size:11.5px}
+  .icon-btn{width:38px;height:38px}
+  .icon-btn svg{width:18px;height:18px}
+}
 
 /* ── 질문 섹션 ─────────────────────────────────── */
 .ask{
@@ -353,19 +363,17 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
         <a class="card" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">
           <div class="card__thumb">
             <img src="assets/thumb_ep3.jpg" alt="공 한 번 못 만지는 140kg 거인들 3화 썸네일" loading="eager" width="800" height="450">
-            <span class="card__badge card__badge--new">3화 NEW</span>
             <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
           </div>
           <div class="card__body">
             <p class="card__title">공 한 번 못 만지는 140kg 거인들 (3화)</p>
-            <span class="card__meta">본편 · 3화</span>
+            <span class="card__meta">본편 · 3화<i class="tag-new">NEW</i></span>
           </div>
         </a>
 
         <a class="card" href="https://www.youtube.com/watch?v=vjZ7Nis7L6E" target="_blank" rel="noopener">
           <div class="card__thumb">
             <img src="assets/thumb_ep2.jpg" alt="관중석에선 뻔한 패스, 선수 눈엔? 2화 썸네일" loading="eager" width="800" height="450">
-            <span class="card__badge">2화</span>
             <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
           </div>
           <div class="card__body">
@@ -377,7 +385,6 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
         <a class="card" href="https://www.youtube.com/watch?v=GDDlZQdJf24" target="_blank" rel="noopener">
           <div class="card__thumb">
             <img src="assets/thumb_ep1.jpg" alt="미국은 왜 슈퍼볼에 미칠까 1화 썸네일" loading="lazy" width="800" height="450">
-            <span class="card__badge">1화</span>
             <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
           </div>
           <div class="card__body">
