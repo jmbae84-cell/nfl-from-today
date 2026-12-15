@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘부터 미식축구 | 미식축구(NFL), 처음 봐도 소름 돋게 🏈</title>
+<meta name="description" content="미식축구(NFL), 처음 봐도 소름 돋게. 3D 전술 애니메이션으로 룰·포지션·작전을 풀어주는 채널 '오늘부터 미식축구'의 영상 모음입니다.">
+<meta name="theme-color" content="#0B1733">
+<link rel="canonical" href="https://jmbae84-cell.github.io/nfl-from-today/">
+
+<!-- 공유 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘부터 미식축구">
+<meta property="og:title" content="오늘부터 미식축구 🏈 미식축구(NFL), 처음 봐도 소름 돋게">
+<meta property="og:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음 — 1화부터 3화까지 한 번에.">
+<meta property="og:url" content="https://jmbae84-cell.github.io/nfl-from-today/">
+<meta property="og:image" content="https://jmbae84-cell.github.io/nfl-from-today/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="오늘부터 미식축구 🏈 미식축구(NFL), 처음 봐도 소름 돋게">
+<meta name="twitter:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음.">
+<meta name="twitter:image" content="https://jmbae84-cell.github.io/nfl-from-today/assets/og.jpg">
+
+<link rel="icon" href="assets/profile.jpg">
+<link rel="apple-touch-icon" href="assets/profile.jpg">
+
+<style>
+:root{
+  --navy:#0B1733;
+  --navy2:#13254D;
+  --orange:#F56A1F;
+  --orange-lt:#FF8A3D;
+  --gold:#FFD60A;
+  --line:rgba(255,255,255,.10);
+  --glass:rgba(255,255,255,.055);
+  --txt:#FFFFFF;
+  --txt-dim:rgba(255,255,255,.68);
+  --txt-dim2:rgba(255,255,255,.46);
+  --radius:16px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(245,106,31,.28) 0%, rgba(245,106,31,0) 55%),
+    radial-gradient(90% 45% at 50% 0%, rgba(255,214,10,.14) 0%, rgba(255,214,10,0) 60%),
+    linear-gradient(165deg, var(--navy) 0%, var(--navy2) 62%, #0d1c3d 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.shell{width:100%;max-width:480px;margin:0 auto;padding:0 18px calc(46px + var(--safe-b))}
+
+/* ── 상단 흐르는 티커 ───────────────────────────── */
+.ticker{
+  position:relative;
+  display:block;
+  overflow:hidden;
+  background:linear-gradient(90deg, var(--orange) 0%, var(--orange-lt) 55%, var(--gold) 100%);
+  color:#25130A;
+  font-weight:800;
+  font-size:13px;
+  letter-spacing:-.2px;
+  box-shadow:0 6px 22px rgba(245,106,31,.32);
+}
+.ticker__track{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.ticker__track > span{padding:11px 0;white-space:nowrap}
+.ticker__track > span::after{content:"·";margin:0 14px;opacity:.45}
+.ticker:hover .ticker__track,.ticker:focus-visible .ticker__track{animation-play-state:paused}
+@keyframes marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* ── 프로필 ───────────────────────────────────── */
+.profile{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:26px 2px 22px;
+}
+.avatar{
+  flex:0 0 auto;
+  width:78px;height:78px;
+  border-radius:50%;
+  padding:2.5px;
+  background:linear-gradient(140deg, var(--gold), var(--orange) 62%, #ffffff33);
+  box-shadow:0 8px 26px rgba(245,106,31,.34);
+}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.profile__text{min-width:0;flex:1 1 auto}
+.profile__name{
+  margin:0 0 5px;
+  font-size:20px;font-weight:800;letter-spacing:-.5px;
+}
+.profile__bio{
+  margin:0;
+  font-size:12.5px;line-height:1.45;
+  color:var(--txt-dim);
+  letter-spacing:-.2px;
+}
+.profile__actions{display:flex;gap:8px;flex:0 0 auto}
+.icon-btn{
+  width:44px;height:44px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:var(--glass);
+  border:1px solid var(--line);
+  backdrop-filter:blur(8px);
+  transition:transform .16s ease, background .16s ease, border-color .16s ease;
+}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn--yt{background:rgba(245,106,31,.16);border-color:rgba(245,106,31,.5)}
+.icon-btn svg{width:20px;height:20px}
+@media (hover:hover){
+  .icon-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24)}
+  .icon-btn--yt:hover{background:rgba(245,106,31,.3);border-color:var(--orange)}
+}
+
+/* ── 섹션 공통 ─────────────────────────────────── */
+.section{margin-top:14px}
+.section__head{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;padding:0 2px}
+.section__title{font-size:15px;font-weight:800;letter-spacing:-.4px;margin:0}
+.section__sub{font-size:11.5px;color:var(--txt-dim2);letter-spacing:-.2px;margin:0}
+.section__note{font-size:11.5px;color:var(--txt-dim2);letter-spacing:-.2px;margin:10px 2px 0}
+
+/* ── 영상 카드 ─────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{
+  display:block;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.card:active{transform:scale(.975)}
+@media (hover:hover){
+  .card:hover{transform:translateY(-3px);border-color:rgba(255,214,10,.45);box-shadow:0 12px 26px rgba(0,0,0,.38)}
+}
+.card__thumb{position:relative;aspect-ratio:16/9;background:#0a142b;overflow:hidden}
+.card__thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+@media (hover:hover){.card:hover .card__thumb img{transform:scale(1.05)}}
+.card__badge{
+  position:absolute;top:7px;left:7px;
+  padding:3px 7px;border-radius:7px;
+  font-size:10px;font-weight:800;letter-spacing:-.1px;
+  background:rgba(6,12,26,.72);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(4px);
+}
+.card__badge--new{background:linear-gradient(135deg,var(--orange),var(--gold));color:#23120A;border-color:transparent}
+.card__play{
+  position:absolute;inset:0;margin:auto;
+  width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;
+  background:rgba(6,12,26,.55);
+  border:1px solid rgba(255,255,255,.35);
+  opacity:0;transform:scale(.85);
+  transition:opacity .2s ease, transform .2s ease;
+}
+@media (hover:hover){.card:hover .card__play{opacity:1;transform:scale(1)}}
+.card__play svg{width:14px;height:14px;margin-left:2px}
+.card__body{padding:9px 10px 11px}
+.card__title{
+  margin:0 0 5px;
+  font-size:12.5px;font-weight:700;line-height:1.38;
+  letter-spacing:-.3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card__meta{font-size:10.5px;color:var(--txt-dim2);letter-spacing:-.1px}
+
+/* ── 질문 섹션 ─────────────────────────────────── */
+.ask{
+  margin-top:24px;
+  padding:22px 18px 20px;
+  border-radius:20px;
+  text-align:center;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255,214,10,.13), rgba(255,214,10,0) 62%),
+    rgba(255,255,255,.045);
+  border:1.5px dashed rgba(255,214,10,.42);
+}
+.ask__title{margin:0 0 7px;font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.4}
+.ask__desc{margin:0 0 16px;font-size:12px;line-height:1.6;color:var(--txt-dim);letter-spacing:-.2px}
+.btn-primary{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:56px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--orange) 0%,var(--orange-lt) 100%);
+  color:#fff;
+  font-size:16px;font-weight:800;letter-spacing:-.4px;
+  box-shadow:0 10px 26px rgba(245,106,31,.36), inset 0 -2px 0 rgba(0,0,0,.12);
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.btn-primary:active{transform:scale(.978);box-shadow:0 4px 14px rgba(245,106,31,.3)}
+.btn-primary[disabled]{filter:grayscale(.35) brightness(.86);box-shadow:none}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:100%;min-height:46px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  font-size:13px;font-weight:700;color:var(--txt-dim);letter-spacing:-.2px;
+}
+.btn-ghost:active{background:rgba(255,255,255,.09)}
+.link-more{
+  display:inline-block;
+  margin:14px 2px 0;
+  font-size:12px;font-weight:700;
+  color:var(--gold);
+  opacity:.9;
+  letter-spacing:-.2px;
+}
+.link-more:active{opacity:.6}
+
+/* ── 하단 슬로건 ───────────────────────────────── */
+.footer{
+  margin-top:34px;
+  text-align:center;
+  font-size:12.5px;font-weight:700;line-height:1.7;
+  letter-spacing:-.3px;
+  color:rgba(255,255,255,.78);
+}
+.footer .ball{display:inline-block;font-size:15px;transform:translateY(1px)}
+
+/* ── 모달(질문 남기기) ─────────────────────────── */
+.modal{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:0;
+  background:rgba(4,9,20,.66);
+  backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;
+  transition:opacity .2s ease, visibility .2s;
+}
+.modal.is-open{opacity:1;visibility:visible}
+.modal__sheet{
+  width:100%;max-width:480px;
+  background:linear-gradient(180deg,#14264B 0%,#0E1C3B 100%);
+  border:1px solid rgba(255,255,255,.12);
+  border-bottom:0;
+  border-radius:22px 22px 0 0;
+  padding:18px 18px calc(18px + var(--safe-b));
+  transform:translateY(14px);
+  transition:transform .24s ease;
+  box-shadow:0 -12px 40px rgba(0,0,0,.5);
+}
+.modal.is-open .modal__sheet{transform:translateY(0)}
+.modal__grip{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 14px}
+.modal__title{margin:0 0 6px;font-size:16px;font-weight:800;letter-spacing:-.45px}
+.modal__desc{margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--txt-dim);letter-spacing:-.2px}
+.modal__field{position:relative;margin-bottom:6px}
+textarea#q{
+  width:100%;min-height:104px;
+  padding:13px 14px 26px;
+  border-radius:13px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  color:#fff;
+  font:inherit;font-size:13.5px;line-height:1.55;
+  letter-spacing:-.2px;
+  resize:none;
+  outline:none;
+  transition:border-color .16s ease, background .16s ease;
+}
+textarea#q::placeholder{color:rgba(255,255,255,.36)}
+textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.08)}
+.count{
+  position:absolute;right:12px;bottom:9px;
+  font-size:10.5px;color:var(--txt-dim2);
+}
+.modal__actions{display:grid;gap:8px;margin-top:12px}
+.modal__hint{margin:9px 2px 0;font-size:11px;line-height:1.5;color:var(--txt-dim2);letter-spacing:-.1px;text-align:center}
+.shake{animation:shake .32s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ── 토스트 ───────────────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(26px + var(--safe-b));
+  z-index:60;
+  transform:translate(-50%,16px);
+  max-width:calc(100vw - 40px);
+  padding:11px 16px;
+  border-radius:99px;
+  background:rgba(10,20,40,.94);
+  border:1px solid rgba(255,214,10,.4);
+  color:#fff;
+  font-size:12.5px;font-weight:700;letter-spacing:-.2px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;
+  transition:opacity .2s ease, transform .2s ease, visibility .2s;
+  text-align:center;
+}
+.toast.is-open{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .ticker__track{animation:none;transform:none}
+  .ticker{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<a class="ticker" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener" aria-label="새 영상 3화 보러 가기">
+  <div class="ticker__track" aria-hidden="true">
+    <span>🔥 새 영상 | 공 한 번 못 만지는 140kg 거인들이 경기장을 지배하는 법 (3화 공개!)</span>
+    <span>🔥 새 영상 | 공 한 번 못 만지는 140kg 거인들이 경기장을 지배하는 법 (3화 공개!)</span>
+  </div>
+</a>
+
+<div class="shell">
+
+  <header class="profile">
+    <div class="avatar"><img src="assets/profile.jpg" alt="오늘부터 미식축구 채널 프로필" width="78" height="78"></div>
+    <div class="profile__text">
+      <h1 class="profile__name">오늘부터 미식축구</h1>
+      <p class="profile__bio">미식축구(NFL), 처음 봐도 소름 돋게 🏈</p>
+    </div>
+    <div class="profile__actions">
+      <a class="icon-btn icon-btn--yt" href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA?sub_confirmation=1" target="_blank" rel="noopener" aria-label="유튜브 구독" title="유튜브 구독">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.2" fill="#F56A1F"/><path d="M10.2 8.9v6.2l5.3-3.1-5.3-3.1z" fill="#fff"/></svg>
+      </a>
+      <button class="icon-btn" id="shareBtn" aria-label="링크 공유" title="링크 공유">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v11"/><path d="M8.5 6.5 12 3l3.5 3.5"/><path d="M5.5 13v5.5A2.5 2.5 0 0 0 8 21h8a2.5 2.5 0 0 0 2.5-2.5V13"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">👀 처음 봐도 재밌는 미식축구</h2>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">
+          <div class="card__thumb">
+            <img src="assets/thumb_ep3.jpg" alt="공 한 번 못 만지는 140kg 거인들 3화 썸네일" loading="eager" width="800" height="450">
+            <span class="card__badge card__badge--new">3화 NEW</span>
+            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
+          </div>
+          <div class="card__body">
+            <p class="card__title">공 한 번 못 만지는 140kg 거인들 (3화)</p>
+            <span class="card__meta">본편 · 3화</span>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.youtube.com/watch?v=vjZ7Nis7L6E" target="_blank" rel="noopener">
+          <div class="card__thumb">
+            <img src="assets/thumb_ep2.jpg" alt="관중석에선 뻔한 패스, 선수 눈엔? 2화 썸네일" loading="eager" width="800" height="450">
+            <span class="card__badge">2화</span>
+            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
+          </div>
+          <div class="card__body">
+            <p class="card__title">관중석에선 뻔한 패스, 선수 눈엔? (2화)</p>
+            <span class="card__meta">본편 · 2화</span>
+          </div>
+        </a>
+
+        <a class="card" href="https://www.youtube.com/watch?v=GDDlZQdJf24" target="_blank" rel="noopener">
+          <div class="card__thumb">
+            <img src="assets/thumb_ep1.jpg" alt="미국은 왜 슈퍼볼에 미칠까 1화 썸네일" loading="lazy" width="800" height="450">
+            <span class="card__badge">1화</span>
+            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
+          </div>
+          <div class="card__body">
+            <p class="card__title">미국은 왜 슈퍼볼에 미칠까? (1화)</p>
+            <span class="card__meta">본편 · 1화</span>
+          </div>
+        </a>
+
+        <a class="card" href="https://youtube.com/shorts/KbFmk-H62Xk" target="_blank" rel="noopener">
+          <div class="card__thumb">
+            <img src="assets/thumb_short1.jpg" alt="일부러 공을 땅에 패대기치는 이유 쇼츠 썸네일" loading="lazy" width="800" height="450">
+            <span class="card__badge">Shorts</span>
+            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
+          </div>
+          <div class="card__body">
+            <p class="card__title">일부러 공을 땅에 패대기치는 이유 #shorts</p>
+            <span class="card__meta">쇼츠 · 55초</span>
+          </div>
+        </a>
+      </div>
+
+      <a class="link-more" href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA/videos" target="_blank" rel="noopener">채널 영상 전체 보기 →</a>
+    </section>
+
+    <section class="ask">
+      <h2 class="ask__title">🙋‍♂️ 경기 보다가 궁금했던 거, 남겨주세요!</h2>
+      <p class="ask__desc">
+        룰·포지션·작전, 뭐든 좋아요.<br>
+        남겨주신 질문은 다음 영상에서 하나씩 풀어드립니다.
+      </p>
+      <button class="btn-primary" id="openModal">글 남기기 ✏️</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    모두가 미식축구 보는 그날까지, 오늘부터 미식축구! <span class="ball">🏈</span>
+  </footer>
+</div>
+
+<!-- 질문 남기기 모달 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal__sheet">
+    <div class="modal__grip"></div>
+    <h2 class="modal__title" id="modalTitle">궁금한 걸 남겨주세요 🙋‍♂️</h2>
+    <p class="modal__desc">여기 적으면 질문이 복사되고, 3화 댓글창으로 바로 이동합니다. 붙여넣기만 하면 끝!</p>
+    <div class="modal__field">
+      <textarea id="q" maxlength="300" placeholder="예) 블리츠가 뭐예요? / 쿼터백은 왜 공을 안 던지고 뛰어요?"></textarea>
+      <span class="count" id="count">0/300</span>
+    </div>
+    <div class="modal__actions">
+      <button class="btn-primary" id="sendQ">질문 복사하고 3화 댓글에 남기기 🏈</button>
+      <button class="btn-ghost" id="justWatch">그냥 3화 보러 가기</button>
+    </div>
+    <p class="modal__hint">복사만 되고 어디에도 자동 전송되지 않아요.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var EP3_URL = "https://www.youtube.com/watch?v=m7k88-pFPwU";
+  var $ = function(id){ return document.getElementById(id); };
+  var modal = $("modal"), q = $("q"), count = $("count"), toast = $("toast");
+  var lastFocus = null, toastTimer = null;
+
+  /* 토스트 */
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("is-open");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("is-open"); }, 2600);
+  }
+
+  /* 클립보드 (실패 시 예비 경로) */
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  /* 모달 열기/닫기 */
+  function openModal(){
+    lastFocus = document.activeElement;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ q.focus(); }, 220);
+  }
+  function closeModal(){
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("openModal").addEventListener("click", openModal);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+    if (e.key === "Tab" && modal.classList.contains("is-open")){
+      var f = modal.querySelectorAll("textarea, button");
+      var first = f[0], last = f[f.length-1];
+      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  q.addEventListener("input", function(){
+    count.textContent = q.value.length + "/300";
+    $("sendQ").disabled = q.value.trim().length === 0;
+  });
+  $("sendQ").disabled = true;
+
+  /* 질문 복사 → 3화 댓글창 */
+  $("sendQ").addEventListener("click", function(){
+    var text = q.value.trim();
+    if (!text){
+      q.classList.add("shake");
+      setTimeout(function(){ q.classList.remove("shake"); }, 360);
+      showToast("질문을 먼저 적어주세요 ✏️");
+      return;
+    }
+    copyText(text).then(function(){
+      showToast("질문을 복사했어요! 댓글창에 붙여넣기만 하세요 🏈");
+      closeModal();
+      setTimeout(function(){ window.open(EP3_URL, "_blank", "noopener"); }, 700);
+    });
+  });
+
+  $("justWatch").addEventListener("click", function(){
+    closeModal();
+    window.open(EP3_URL, "_blank", "noopener");
+  });
+
+  /* 링크 공유 */
+  $("shareBtn").addEventListener("click", function(){
+    var url = location.href.split("#")[0];
+    var data = {
+      title: "오늘부터 미식축구 🏈",
+      text: "미식축구(NFL), 처음 봐도 소름 돋게 — 룰 몰라도 OK!",
+      url: url
+    };
+    if (navigator.share){
+      navigator.share(data).catch(function(){});
+      return;
+    }
+    copyText(url).then(function(){ showToast("링크를 복사했어요! 붙여넣기만 하세요 🔗"); });
+  });
+})();
+</script>
+</body>
+</html>
