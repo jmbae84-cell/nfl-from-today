@@ -14,7 +14,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TMP = tempfile.mkdtemp(prefix="nfthub-")
 os.environ["DATA_DIR"] = TMP
 os.environ["ADMIN_TOKEN"] = "test-admin-token"
-os.environ.pop("DATABASE_URL", None)
+DSN = os.environ.get("NFTHUB_TEST_DSN", "").strip()
+if DSN:
+    os.environ["DATABASE_URL"] = DSN
+else:
+    os.environ.pop("DATABASE_URL", None)
+EXPECT_DB = "postgres" if DSN else "sqlite"
 
 import server  # noqa: E402
 
@@ -111,11 +116,21 @@ client.post("/api/questions/%d/status" % qid, data=json.dumps({"status": "ok"}),
 check("복구 후 다시 노출", any(i["id"] == qid for i in client.get("/api/questions").get_json()["items"]))
 
 # 12. XSS 문자는 그대로 저장되지만(렌더링은 textContent), 제어문자는 제거
-import sqlite3  # noqa: E402
-_c = sqlite3.connect(server.SQLITE_PATH)
-_c.execute("UPDATE questions SET created_at = '2000-01-01T00:00:00+00:00'")
-_c.commit()
-_c.close()
+def age_rows():
+    """도배 제한 검사를 위해 기존 글 시간을 과거로 옮긴다."""
+    conn = server.store._conn()
+    try:
+        if server.store.is_pg:
+            with conn, conn.cursor() as cur:
+                cur.execute("UPDATE questions SET created_at = '2000-01-01T00:00:00+00:00'")
+        else:
+            with conn:
+                conn.execute("UPDATE questions SET created_at = '2000-01-01T00:00:00+00:00'")
+    finally:
+        conn.close()
+
+
+age_rows()
 r = post({"body": "<script>alert(1)</script>\x00 질문", "elapsed": 5})
 check("제어문자 제거", "\x00" not in r.get_json()["item"]["body"], r.data[:160])
 
@@ -123,6 +138,12 @@ check("제어문자 제거", "\x00" not in r.get_json()["item"]["body"], r.data[
 r = client.post("/api/questions/99999/reply", data=json.dumps({"reply": "x"}),
                 content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
 check("없는 질문 404", r.status_code == 404, r.data[:120])
+
+# 13-1. 관리자 내보내기
+r = client.get("/api/admin/questions")
+check("관리자 목록 토큰 없이 403", r.status_code == 403, r.status_code)
+r = client.get("/api/admin/export", headers={"X-Admin-Token": "test-admin-token"})
+check("내보내기 JSON", r.status_code == 200 and r.get_json()["count"] == len(r.get_json()["items"]) and r.get_json()["count"] >= 1, r.data[:160])
 
 # 14. 페이지/정적/헬스
 r = client.get("/")
@@ -136,7 +157,7 @@ check("쇼츠 썸네일 제거됨", r.status_code == 404, r.status_code)
 r = client.get("/robots.txt")
 check("robots.txt 200", r.status_code == 200, r.status_code)
 r = client.get("/healthz")
-check("healthz", r.status_code == 200 and r.get_json()["ok"] is True and r.get_json()["db"] == "sqlite", r.data[:160])
+check("healthz", r.status_code == 200 and r.get_json()["ok"] is True and r.get_json()["db"] == EXPECT_DB, r.data[:160])
 
 # 15. index.html에 옛 흐름(복사 후 댓글)이 남아 있지 않은지
 html = client.get("/").data.decode("utf-8")

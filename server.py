@@ -370,6 +370,24 @@ def api_admin_list():
     return jsonify({"ok": True, "items": store.list(100, 0, include_hidden=True)})
 
 
+@app.get("/api/admin/export")
+def api_admin_export():
+    """전체 질문 JSON 내보내기 (저장소 이전·백업용)."""
+    if not admin_enabled():
+        return fail("관리자 기능이 꺼져 있어요.", "admin_off", 503)
+    if not admin_ok():
+        return fail("관리자 토큰이 맞지 않아요.", "forbidden", 403)
+    items, offset = [], 0
+    while True:
+        chunk = store.list(200, offset, include_hidden=True)
+        if not chunk:
+            break
+        items.extend(chunk)
+        offset += len(chunk)
+    return jsonify({"ok": True, "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "count": len(items), "items": items})
+
+
 @app.get("/healthz")
 def healthz():
     try:

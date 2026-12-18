@@ -38,6 +38,7 @@ data/               로컬 SQLite 저장 위치 (git 제외)
 | POST | `/api/questions/<id>/reply` | 관리자 답글. 헤더 `X-Admin-Token` |
 | POST | `/api/questions/<id>/status` | `{"status":"hidden"|"ok"}` 숨김/복구 |
 | GET | `/api/admin/questions` | 숨김 포함 목록 (관리자) |
+| GET | `/api/admin/export` | 전체 질문 JSON 내보내기·백업 (관리자) |
 | GET | `/healthz` | 상태·DB 종류·질문 수 |
 
 도배·빈 글 방지: 같은 IP 10분 3건 / 하루 15건, 허니팟 입력칸, 제출 시간 1.2초 미만 차단,
