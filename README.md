@@ -106,3 +106,16 @@ python3 tests/test_api.py                   # API 테스트
 - `tests/test_api.py` — 임시 SQLite로 43개 항목 검사 (기본)
 - `tests/test_postgres.py` — 임시 Postgres(pgserver)를 띄워 같은 검사를 Postgres 경로로 실행.
   컨테이너처럼 uid에 passwd 항목이 없는 환경에서는 `initdb`가 실패할 수 있음(일반 사용자 환경에서 실행).
+
+## 저장소(DB) 이전 방법
+
+`DATABASE_URL`만 바꾸면 다른 Postgres로 옮길 수 있습니다.
+
+1. 기존 서버에서 `GET /api/admin/export` (헤더 `X-Admin-Token`)로 JSON을 받아 둡니다.
+2. 새 DB의 `DATABASE_URL`을 Render 환경변수에 넣고 재배포합니다(표는 자동 생성).
+3. 내보낸 JSON의 각 항목을 `POST /api/questions`로는 넣을 수 없으므로(작성 API는 검증·도배 제한),
+   관리자용 복원 스크립트나 SQL로 `questions` 테이블에 직접 넣습니다. 컬럼은
+   `created_at, name, body, reply, replied_at, status, ip_hash`입니다.
+
+Render 무료 Postgres는 생성 30일 뒤 만료되므로, 만료 전에 위 방법으로 데이터를 옮기거나
+만료 없는 무료 Postgres(Neon 등)로 바꿔 두는 편이 안전합니다.
