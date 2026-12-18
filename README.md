@@ -42,7 +42,7 @@ data/               로컬 SQLite 저장 위치 (git 제외)
 
 도배·빈 글 방지: 같은 IP 10분 3건 / 하루 15건, 허니팟 입력칸, 제출 시간 1.2초 미만 차단,
 2~500자 제한, 링크 2개 이상·광고성 키워드 차단, 제어문자 제거. IP는 원문 대신
-솔트 해시(`IP_SALT`)로만 저장합니다.
+솔트 해시로만 저장합니다(솔트는 DB에 자동 생성·보관).
 
 ## 저장소
 
@@ -56,16 +56,25 @@ data/               로컬 SQLite 저장 위치 (git 제외)
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
 | `DATABASE_URL` | 운영 필수 | Postgres 연결 문자열 (`postgres://` 자동 변환) |
-| `ADMIN_TOKEN` | 권장 | 관리자 답글·숨김 토큰. 없으면 관리자 기능 꺼짐 |
-| `IP_SALT` | 권장 | IP 해시 솔트 |
+| `ADMIN_TOKEN_SHA256` | 선택 | 관리자 토큰의 SHA-256 해시. 코드 기본값으로도 들어 있어 없어도 됨 |
+| `ADMIN_TOKEN` | 선택 | 관리자 토큰 평문(해시 대신 쓸 때). 없으면 해시 방식 |
+| `IP_SALT` | 선택 | IP 해시 솔트. 없으면 DB에 한 번 만들어 계속 사용 |
 | `DATA_DIR` | 선택 | SQLite 파일 위치 (기본 `./data`) |
+
+관리자 토큰은 저장소에 평문으로 두지 않습니다. 저장소에는 **SHA-256 해시만** 있고
+(`ADMIN_TOKEN_SHA256`), 실제 토큰은 금고에 `ADMIN_TOKEN` 이름으로 보관합니다.
+토큰을 바꾸려면 새 토큰의 해시를 코드/환경변수에 넣으면 됩니다:
+
+```bash
+printf '%s' "$ADMIN_TOKEN" | sha256sum | cut -d' ' -f1
+```
 
 ## 배포 (Render)
 
 1. Render 대시보드 → **New → Web Service** → 저장소 `jmbae84-cell/nfl-from-today` 선택
 2. Name `nfl-from-today` (Free 인스턴스), Runtime **Python**
 3. Build `pip install -r requirements.txt` / Start `gunicorn --bind 0.0.0.0:$PORT server:app`
-4. Environment에 `DATABASE_URL`, `ADMIN_TOKEN`, `IP_SALT` 입력 후 배포
+4. Environment에 `DATABASE_URL` 입력 후 배포
 5. `https://nfl-from-today.onrender.com/healthz`가 `{"ok": true}`인지 확인
 
 무료 인스턴스는 15분 무트래픽이면 잠들고, 첫 접속에 최대 1분 걸립니다(화면에 안내 문구 있음).

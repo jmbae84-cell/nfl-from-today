@@ -145,4 +145,25 @@ check("4화 카드 포함", "kK-wn4J7cnU" in html and "thumb_ep4.jpg" in html)
 check("쇼츠 카드 제거", "KbFmk-H62Xk" not in html and "패대기" not in html)
 check("1~4화 순서", html.index("kK-wn4J7cnU") < html.index("m7k88-pFPwU") < html.index("vjZ7Nis7L6E") < html.index("GDDlZQdJf24"))
 
+# 16. IP 솔트가 DB에 한 번만 만들어지고 유지되는지 (재기동해도 같은 값)
+_salt1 = server.store.ip_salt
+_salt2 = server.Store().ip_salt
+check("IP 솔트 DB 저장·유지", _salt1 == _salt2 and len(_salt1) >= 16, (_salt1, _salt2))
+
+# 17. 관리자 토큰 해시 모드 (공개 저장소에 해시만 두고 토큰은 금고에 보관)
+import hashlib  # noqa: E402
+_saved = (server.ADMIN_TOKEN, server.ADMIN_TOKEN_SHA256)
+server.ADMIN_TOKEN = ""
+server.ADMIN_TOKEN_SHA256 = hashlib.sha256(b"hash-mode-token").hexdigest()
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "해시 모드 답글"}),
+                content_type="application/json", headers={"X-Admin-Token": "hash-mode-token"})
+check("해시 모드 토큰 통과", r.status_code == 200 and r.get_json()["item"]["reply"] == "해시 모드 답글", r.data[:160])
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "x"}),
+                content_type="application/json", headers={"X-Admin-Token": "wrong"})
+check("해시 모드 틀린 토큰 403", r.status_code == 403, r.data[:120])
+server.ADMIN_TOKEN, server.ADMIN_TOKEN_SHA256 = _saved
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": ""}),
+                content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
+check("답글 비우면 삭제", r.status_code == 200 and r.get_json()["item"]["reply"] is None, r.data[:160])
+
 print("\nALL %d CHECKS PASSED" % ok_count)

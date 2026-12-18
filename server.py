@@ -14,9 +14,11 @@
 휘발성이라 운영에서는 Postgres를 쓴다.
 """
 
+import hashlib
 import hmac
 import os
 import re
+import secrets
 import sqlite3
 import threading
 from datetime import datetime, timedelta, timezone
@@ -29,7 +31,10 @@ DATA_DIR = (os.environ.get("DATA_DIR") or os.path.join(BASE_DIR, "data")).strip(
 SQLITE_PATH = os.path.join(DATA_DIR, "questions.db")
 DATABASE_URL = (os.environ.get("DATABASE_URL") or "").strip()
 ADMIN_TOKEN = (os.environ.get("ADMIN_TOKEN") or "").strip()
-IP_SALT = (os.environ.get("IP_SALT") or "").strip() or "nfl-from-today-hub"
+# 관리자 토큰의 SHA-256. 공개 저장소에는 해시만 두고, 실제 토큰은 비밀번호
+# 관리자(금고)에 보관한다. 실제 토큰을 커밋하지 않기 위한 방식이다.
+ADMIN_TOKEN_SHA256 = (os.environ.get("ADMIN_TOKEN_SHA256") or "6d3f7e7be25490e69625124ef77d3b386529bd4421b238ec02e68e99f81b1b4d").strip().lower()
+IP_SALT = (os.environ.get("IP_SALT") or "").strip()
 
 MIN_BODY, MAX_BODY, MAX_NAME, MAX_REPLY = 2, 500, 20, 1000
 PAGE_DEFAULT, PAGE_MAX = 20, 50
@@ -90,6 +95,7 @@ class Store:
                )""".format(idtype="BIGSERIAL" if self.is_pg else "INTEGER"),
             "CREATE INDEX IF NOT EXISTS idx_questions_created ON questions(created_at)",
             "CREATE INDEX IF NOT EXISTS idx_questions_ip ON questions(ip_hash, created_at)",
+            "CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)",
         ]
         if self.is_pg:
             conn = self._conn()
@@ -103,6 +109,33 @@ class Store:
             with self._lock, self._conn() as conn:
                 for stmt in schema:
                     conn.execute(stmt)
+        self.ip_salt = IP_SALT or self._ensure_salt()
+
+    def _ensure_salt(self):
+        """IP 해시 솔트: 환경변수가 없으면 DB에 한 번 만들어 계속 쓴다."""
+        sql_sel = "SELECT v FROM settings WHERE k = ?"
+        conn = self._conn()
+        try:
+            if self.is_pg:
+                with conn.cursor() as cur:
+                    cur.execute(self._q(sql_sel), ("ip_salt",))
+                    row = cur.fetchone()
+                if row:
+                    return row[0]
+                value = secrets.token_hex(16)
+                with conn, conn.cursor() as cur:
+                    cur.execute(self._q("INSERT INTO settings(k, v) VALUES (?, ?)"), ("ip_salt", value))
+                return value
+            with self._lock:
+                row = conn.execute(sql_sel, ("ip_salt",)).fetchone()
+                if row:
+                    return row[0]
+                value = secrets.token_hex(16)
+                with conn:
+                    conn.execute("INSERT INTO settings(k, v) VALUES (?, ?)", ("ip_salt", value))
+                return value
+        finally:
+            conn.close()
 
     @staticmethod
     def _row(row, cols):
@@ -222,7 +255,7 @@ def client_ip():
 
 
 def ip_hash_of(ip):
-    return hmac.new(IP_SALT.encode(), ip.encode(), "sha256").hexdigest()[:32]
+    return hmac.new(store.ip_salt.encode(), ip.encode(), "sha256").hexdigest()[:32]
 
 
 def clean(text, limit):
@@ -235,11 +268,17 @@ def fail(message, code, status=400):
     return jsonify({"ok": False, "code": code, "error": message}), status
 
 
+def admin_enabled():
+    return bool(ADMIN_TOKEN or ADMIN_TOKEN_SHA256)
+
+
 def admin_ok():
-    if not ADMIN_TOKEN:
+    if not admin_enabled():
         return False
-    token = request.headers.get("X-Admin-Token", "") or request.args.get("token", "")
-    return hmac.compare_digest(token.strip(), ADMIN_TOKEN)
+    token = (request.headers.get("X-Admin-Token", "") or request.args.get("token", "")).strip()
+    if ADMIN_TOKEN:
+        return hmac.compare_digest(token, ADMIN_TOKEN)
+    return hmac.compare_digest(hashlib.sha256(token.encode()).hexdigest(), ADMIN_TOKEN_SHA256)
 
 
 # ─────────────────────────── API ───────────────────────────
@@ -293,7 +332,7 @@ def api_create():
 
 @app.post("/api/questions/<int:qid>/reply")
 def api_reply(qid):
-    if not ADMIN_TOKEN:
+    if not admin_enabled():
         return fail("관리자 기능이 꺼져 있어요.", "admin_off", 503)
     if not admin_ok():
         return fail("관리자 토큰이 맞지 않아요.", "forbidden", 403)
@@ -308,7 +347,7 @@ def api_reply(qid):
 
 @app.post("/api/questions/<int:qid>/status")
 def api_status(qid):
-    if not ADMIN_TOKEN:
+    if not admin_enabled():
         return fail("관리자 기능이 꺼져 있어요.", "admin_off", 503)
     if not admin_ok():
         return fail("관리자 토큰이 맞지 않아요.", "forbidden", 403)
@@ -324,7 +363,7 @@ def api_status(qid):
 
 @app.get("/api/admin/questions")
 def api_admin_list():
-    if not ADMIN_TOKEN:
+    if not admin_enabled():
         return fail("관리자 기능이 꺼져 있어요.", "admin_off", 503)
     if not admin_ok():
         return fail("관리자 토큰이 맞지 않아요.", "forbidden", 403)
