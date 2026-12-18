@@ -100,3 +100,9 @@ python3 tests/test_api.py                   # API 테스트
 2. `index.html`의 카드 하나를 복사해 썸네일·제목·링크(`watch?v=...`)·화수를 바꾸고 맨 위에 배치
 3. 상단 티커 문구·링크와 `og:description`의 화수 범위도 함께 수정
 4. `main`에 커밋·푸시 후 Render에서 배포 (저장소 연결 시 자동 배포 가능)
+
+## 테스트 메모
+
+- `tests/test_api.py` — 임시 SQLite로 43개 항목 검사 (기본)
+- `tests/test_postgres.py` — 임시 Postgres(pgserver)를 띄워 같은 검사를 Postgres 경로로 실행.
+  컨테이너처럼 uid에 passwd 항목이 없는 환경에서는 `initdb`가 실패할 수 있음(일반 사용자 환경에서 실행).
