@@ -230,6 +230,20 @@ class Store:
         finally:
             conn.close()
 
+    def delete(self, qid):
+        sql = "DELETE FROM questions WHERE id = ?"
+        conn = self._conn()
+        try:
+            with conn:
+                if self.is_pg:
+                    with conn.cursor() as cur:
+                        cur.execute(self._q(sql), (qid,))
+                else:
+                    with self._lock:
+                        conn.execute(sql, (qid,))
+        finally:
+            conn.close()
+
     def posts_since(self, ip_hash, seconds):
         cutoff = (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat(timespec="seconds")
         sql = "SELECT COUNT(*) FROM questions WHERE ip_hash = ? AND created_at >= ?"
@@ -358,6 +372,18 @@ def api_status(qid):
     if not store.get(qid):
         return fail("그 질문을 찾을 수 없어요.", "not_found", 404)
     store.set_status(qid, status)
+    return jsonify({"ok": True})
+
+
+@app.delete("/api/questions/<int:qid>")
+def api_delete(qid):
+    if not admin_enabled():
+        return fail("관리자 기능이 꺼져 있어요.", "admin_off", 503)
+    if not admin_ok():
+        return fail("관리자 토큰이 맞지 않아요.", "forbidden", 403)
+    if not store.get(qid):
+        return fail("그 질문을 찾을 수 없어요.", "not_found", 404)
+    store.delete(qid)
     return jsonify({"ok": True})
 
 

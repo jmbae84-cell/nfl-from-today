@@ -145,6 +145,15 @@ check("관리자 목록 토큰 없이 403", r.status_code == 403, r.status_code)
 r = client.get("/api/admin/export", headers={"X-Admin-Token": "test-admin-token"})
 check("내보내기 JSON", r.status_code == 200 and r.get_json()["count"] == len(r.get_json()["items"]) and r.get_json()["count"] >= 1, r.data[:160])
 
+# 13-2. 관리자 삭제
+r = client.delete("/api/questions/%d" % qid)
+check("토큰 없이 삭제 403", r.status_code == 403, r.status_code)
+r = client.delete("/api/questions/%d" % qid, headers={"X-Admin-Token": "test-admin-token"})
+_admin_items = client.get("/api/admin/questions", headers={"X-Admin-Token": "test-admin-token"}).get_json()["items"]
+check("관리자 삭제", r.status_code == 200 and all(i["id"] != qid for i in _admin_items), r.data[:120])
+r = client.delete("/api/questions/%d" % qid, headers={"X-Admin-Token": "test-admin-token"})
+check("없는 글 삭제 404", r.status_code == 404, r.status_code)
+
 # 14. 페이지/정적/헬스
 r = client.get("/")
 check("index.html 200", r.status_code == 200 and b"\xec\xa7\x88\xeb\xac\xb8 \xea\xb2\x8c\xec\x8b\x9c\xed\x8c\x90" in r.data, r.status_code)
@@ -173,17 +182,19 @@ check("IP 솔트 DB 저장·유지", _salt1 == _salt2 and len(_salt1) >= 16, (_s
 
 # 17. 관리자 토큰 해시 모드 (공개 저장소에 해시만 두고 토큰은 금고에 보관)
 import hashlib  # noqa: E402
+age_rows()
+_hq = post({"body": "해시 모드 확인용 질문", "elapsed": 5}).get_json()["item"]["id"]
 _saved = (server.ADMIN_TOKEN, server.ADMIN_TOKEN_SHA256)
 server.ADMIN_TOKEN = ""
 server.ADMIN_TOKEN_SHA256 = hashlib.sha256(b"hash-mode-token").hexdigest()
-r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "해시 모드 답글"}),
+r = client.post("/api/questions/%d/reply" % _hq, data=json.dumps({"reply": "해시 모드 답글"}),
                 content_type="application/json", headers={"X-Admin-Token": "hash-mode-token"})
 check("해시 모드 토큰 통과", r.status_code == 200 and r.get_json()["item"]["reply"] == "해시 모드 답글", r.data[:160])
-r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "x"}),
+r = client.post("/api/questions/%d/reply" % _hq, data=json.dumps({"reply": "x"}),
                 content_type="application/json", headers={"X-Admin-Token": "wrong"})
 check("해시 모드 틀린 토큰 403", r.status_code == 403, r.data[:120])
 server.ADMIN_TOKEN, server.ADMIN_TOKEN_SHA256 = _saved
-r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": ""}),
+r = client.post("/api/questions/%d/reply" % _hq, data=json.dumps({"reply": ""}),
                 content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
 check("답글 비우면 삭제", r.status_code == 200 and r.get_json()["item"]["reply"] is None, r.data[:160])
 

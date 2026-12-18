@@ -479,8 +479,8 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
 (function(){
   "use strict";
 
-  /* 새 주소(Render) — 값이 있으면 GitHub Pages 방문자에게 이전 안내를 띄웁니다. */
-  var HUB_URL = "";
+  /* 새 주소(Render) — GitHub Pages(옛 주소) 방문자는 새 주소로 안내·이동 */
+  var HUB_URL = "https://nfl-from-today.onrender.com";
   var IS_OLD_HOST = /(^|\.)github\.io$/i.test(location.hostname);
 
   var $ = function(id){ return document.getElementById(id); };
@@ -673,27 +673,18 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
 
   moreBtn.addEventListener("click", function(){ load(false); });
 
-  /* 이전 주소(GitHub Pages)에서는 게시판 서버가 없으므로 글쓰기를 막고 안내만 합니다. */
+  /* 이전 주소(GitHub Pages)에서는 게시판 서버가 없으므로 새 주소로 안내하고 이동합니다. */
   if (IS_OLD_HOST) {
     form.hidden = true;
     listState.hidden = false;
     listState.className = "board__state";
-    listState.textContent = HUB_URL
-      ? "질문 게시판은 새 주소에서 열립니다."
-      : "질문 게시판은 곧 새 주소에서 열립니다.";
+    listState.textContent = HUB_URL ? "새 주소로 이동합니다…" : "질문 게시판은 곧 새 주소에서 열립니다.";
     if (HUB_URL) {
       var notice = $("movedNotice"), link = $("movedLink");
       link.href = HUB_URL;
+      link.textContent = "nfl-from-today.onrender.com";
       notice.classList.add("is-on");
-      listState.appendChild(document.createElement("br"));
-      var a = document.createElement("a");
-      a.href = HUB_URL;
-      a.textContent = HUB_URL.replace(/^https?:\/\//, "");
-      a.style.fontSize = "12px";
-      a.style.fontWeight = "800";
-      a.style.color = "var(--gold)";
-      a.style.textDecoration = "underline";
-      listState.appendChild(a);
+      setTimeout(function(){ location.replace(HUB_URL); }, 2200);
     }
     return;
   }

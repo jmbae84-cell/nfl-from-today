@@ -105,8 +105,23 @@ textarea{min-height:64px;resize:vertical;font-size:13px;line-height:1.5}
           .catch(function(e){ saved.textContent = e.message; hide.disabled = false; });
       });
 
+      var del = document.createElement("button");
+      del.className = "ghost";
+      del.textContent = "삭제";
+      del.addEventListener("click", function(){
+        if (!confirm("이 질문을 완전히 지울까요? 되돌릴 수 없어요.")) return;
+        del.disabled = true;
+        fetch("/api/questions/" + q.id, {
+          method: "DELETE",
+          headers: { "Accept": "application/json", "X-Admin-Token": tokenEl.value.trim() }
+        }).then(function(r){ return r.json(); })
+          .then(function(d){ if (!d.ok) throw new Error(d.error || "삭제 실패"); load(); })
+          .catch(function(e){ saved.textContent = e.message; del.disabled = false; });
+      });
+
       acts.appendChild(save);
       acts.appendChild(hide);
+      acts.appendChild(del);
       acts.appendChild(saved);
 
       card.appendChild(head);
