@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>질문 게시판 관리 · 오늘부터 미식축구</title>
+<style>
+:root{--bg:#0B1733;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--txt:#fff;--dim:rgba(255,255,255,.6);--orange:#F56A1F;--gold:#FFD60A}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(170deg,#0B1733,#13254D);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100vh;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:18px;margin:0 0 4px;letter-spacing:-.5px}
+p.sub{margin:0 0 16px;font-size:12.5px;color:var(--dim)}
+.row{display:flex;gap:8px;margin-bottom:16px}
+input[type=password],input[type=text],textarea{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13.5px;outline:none}
+input:focus,textarea:focus{border-color:rgba(255,214,10,.55)}
+button{padding:11px 16px;border-radius:11px;border:0;background:var(--orange);color:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+button.ghost{background:rgba(255,255,255,.08);color:var(--dim);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:11px}
+.q.hidden{opacity:.55}
+.head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.name{font-weight:800;font-size:12.5px;color:var(--gold)}
+.time{font-size:11px;color:var(--dim)}
+.id{font-size:11px;color:rgba(255,255,255,.35)}
+.body{margin:0 0 10px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{min-height:64px;resize:vertical;font-size:13px;line-height:1.5}
+.acts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.saved{font-size:11.5px;color:#8BE28B}
+.state{font-size:12.5px;color:var(--dim);margin:6px 0 14px}
+.err{color:#FF9A9A}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>질문 게시판 관리</h1>
+  <p class="sub">관리자 토큰을 넣으면 질문에 답글을 달고, 광고 글을 숨길 수 있어요. 토큰은 이 브라우저에만 저장됩니다.</p>
+  <div class="row">
+    <input id="token" type="password" placeholder="관리자 토큰" autocomplete="current-password">
+    <button id="loadBtn">불러오기</button>
+  </div>
+  <div class="state" id="state">토큰을 넣고 불러오기를 눌러주세요.</div>
+  <div id="list"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var list = $("list"), state = $("state"), tokenEl = $("token");
+  tokenEl.value = localStorage.getItem("nfl_hub_admin") || "";
+
+  function setState(msg, isErr){
+    state.textContent = msg;
+    state.className = "state" + (isErr ? " err" : "");
+  }
+
+  function render(items){
+    list.textContent = "";
+    if (!items.length) { setState("질문이 없어요."); return; }
+    items.forEach(function(q){
+      var card = document.createElement("div");
+      card.className = "q" + (q.status === "hidden" ? " hidden" : "");
+      card.dataset.id = q.id;
+
+      var head = document.createElement("div");
+      head.className = "head";
+      [["name", q.name || "익명"], ["time", q.created_at], ["id", "#" + q.id]]
+        .forEach(function(pair){
+          var s = document.createElement("span");
+          s.className = pair[0];
+          s.textContent = pair[1];
+          head.appendChild(s);
+        });
+
+      var body = document.createElement("p");
+      body.className = "body";
+      body.textContent = q.body;
+
+      var ta = document.createElement("textarea");
+      ta.placeholder = "답글 (비우고 저장하면 삭제)";
+      ta.value = q.reply || "";
+
+      var acts = document.createElement("div");
+      acts.className = "acts";
+      var save = document.createElement("button");
+      save.textContent = "답글 저장";
+      var hide = document.createElement("button");
+      hide.className = "ghost";
+      hide.textContent = q.status === "hidden" ? "되살리기" : "숨기기";
+      var saved = document.createElement("span");
+      saved.className = "saved";
+
+      save.addEventListener("click", function(){
+        save.disabled = true;
+        api("/api/questions/" + q.id + "/reply", { reply: ta.value })
+          .then(function(){ saved.textContent = "저장됨"; })
+          .catch(function(e){ saved.textContent = e.message; })
+          .then(function(){ save.disabled = false; });
+      });
+      hide.addEventListener("click", function(){
+        hide.disabled = true;
+        api("/api/questions/" + q.id + "/status", { status: q.status === "hidden" ? "ok" : "hidden" })
+          .then(function(){ load(); })
+          .catch(function(e){ saved.textContent = e.message; hide.disabled = false; });
+      });
+
+      acts.appendChild(save);
+      acts.appendChild(hide);
+      acts.appendChild(saved);
+
+      card.appendChild(head);
+      card.appendChild(body);
+      card.appendChild(ta);
+      card.appendChild(acts);
+      list.appendChild(card);
+    });
+  }
+
+  function api(path, payload){
+    var token = tokenEl.value.trim();
+    if (!token) return Promise.reject(new Error("토큰을 넣어주세요"));
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "X-Admin-Token": token },
+      body: JSON.stringify(payload)
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.ok) throw new Error(d.error || "저장 실패");
+      return d;
+    });
+  }
+
+  function load(){
+    var token = tokenEl.value.trim();
+    if (!token) { setState("토큰을 넣어주세요.", true); return; }
+    localStorage.setItem("nfl_hub_admin", token);
+    setState("불러오는 중…");
+    fetch("/api/admin/questions", { headers: { "Accept": "application/json", "X-Admin-Token": token } })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (!d.ok) throw new Error(d.error || "불러오지 못했어요");
+        setState("질문 " + d.items.length + "개");
+        render(d.items);
+      })
+      .catch(function(e){ setState(e.message, true); });
+  }
+
+  $("loadBtn").addEventListener("click", load);
+  if (tokenEl.value) load();
+})();
+</script>
+</body>
+</html>

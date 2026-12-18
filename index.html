@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘부터 미식축구 | 미식축구(NFL), 처음 봐도 소름 돋게 🏈</title>
-<meta name="description" content="미식축구(NFL), 처음 봐도 소름 돋게. 3D 전술 애니메이션으로 룰·포지션·작전을 풀어주는 채널 '오늘부터 미식축구'의 영상 모음입니다.">
+<meta name="description" content="미식축구(NFL), 처음 봐도 소름 돋게. 3D 전술 애니메이션으로 룰·포지션·작전을 풀어주는 채널 '오늘부터 미식축구'의 영상 모음과 질문 게시판입니다.">
 <meta name="theme-color" content="#0B1733">
-<link rel="canonical" href="https://jmbae84-cell.github.io/nfl-from-today/">
+<link rel="canonical" href="https://nfl-from-today.onrender.com/">
 
 <!-- 공유 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘부터 미식축구">
 <meta property="og:title" content="오늘부터 미식축구 🏈 미식축구(NFL), 처음 봐도 소름 돋게">
-<meta property="og:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음 — 1화부터 3화까지 한 번에.">
-<meta property="og:url" content="https://jmbae84-cell.github.io/nfl-from-today/">
-<meta property="og:image" content="https://jmbae84-cell.github.io/nfl-from-today/assets/og.jpg">
+<meta property="og:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음 — 1화부터 4화까지 한 번에. 궁금한 건 게시판에 남겨주세요.">
+<meta property="og:url" content="https://nfl-from-today.onrender.com/">
+<meta property="og:image" content="https://nfl-from-today.onrender.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오늘부터 미식축구 🏈 미식축구(NFL), 처음 봐도 소름 돋게">
-<meta name="twitter:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음.">
-<meta name="twitter:image" content="https://jmbae84-cell.github.io/nfl-from-today/assets/og.jpg">
+<meta name="twitter:description" content="룰 몰라도 OK. 3D 전술판으로 보는 미식축구 입문 영상 모음 — 1화부터 4화까지.">
+<meta name="twitter:image" content="https://nfl-from-today.onrender.com/assets/og.jpg">
 
 <link rel="icon" href="assets/profile.jpg">
 <link rel="apple-touch-icon" href="assets/profile.jpg">
@@ -82,6 +82,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .ticker__track > span::after{content:"·";margin:0 14px;opacity:.45}
 .ticker:hover .ticker__track,.ticker:focus-visible .ticker__track{animation-play-state:paused}
 @keyframes marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* ── 이전 주소 안내 ────────────────────────────── */
+.notice{
+  display:none;
+  gap:8px;align-items:center;
+  margin:10px 0 0;
+  padding:11px 14px;
+  border-radius:12px;
+  background:rgba(255,214,10,.13);
+  border:1px solid rgba(255,214,10,.45);
+  font-size:12.5px;font-weight:700;line-height:1.45;
+  letter-spacing:-.2px;
+  color:#FFF3C4;
+}
+.notice.is-on{display:flex}
+.notice a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 
 /* ── 프로필 ───────────────────────────────────── */
 .profile{
@@ -192,111 +208,112 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   .icon-btn svg{width:18px;height:18px}
 }
 
-/* ── 질문 섹션 ─────────────────────────────────── */
-.ask{
-  margin-top:24px;
-  padding:22px 18px 20px;
+/* ── 질문 게시판 ───────────────────────────────── */
+.board{
+  margin-top:26px;
+  padding:20px 16px 18px;
   border-radius:20px;
-  text-align:center;
   background:
-    radial-gradient(120% 100% at 50% 0%, rgba(255,214,10,.13), rgba(255,214,10,0) 62%),
+    radial-gradient(120% 100% at 50% 0%, rgba(255,214,10,.10), rgba(255,214,10,0) 62%),
     rgba(255,255,255,.045);
-  border:1.5px dashed rgba(255,214,10,.42);
+  border:1px solid rgba(255,255,255,.11);
 }
-.ask__title{margin:0 0 7px;font-size:15.5px;font-weight:800;letter-spacing:-.45px;line-height:1.4}
-.ask__desc{margin:0 0 16px;font-size:12px;line-height:1.6;color:var(--txt-dim);letter-spacing:-.2px}
-.btn-primary{
-  display:flex;align-items:center;justify-content:center;gap:7px;
-  width:100%;min-height:56px;
-  border-radius:14px;
-  background:linear-gradient(135deg,var(--orange) 0%,var(--orange-lt) 100%);
-  color:#fff;
-  font-size:16px;font-weight:800;letter-spacing:-.4px;
-  box-shadow:0 10px 26px rgba(245,106,31,.36), inset 0 -2px 0 rgba(0,0,0,.12);
-  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
-}
-.btn-primary:active{transform:scale(.978);box-shadow:0 4px 14px rgba(245,106,31,.3)}
-.btn-primary[disabled]{filter:grayscale(.35) brightness(.86);box-shadow:none}
-.btn-primary.is-idle{filter:grayscale(.28) brightness(.9);box-shadow:0 6px 16px rgba(0,0,0,.28)}
-.btn-ghost{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:100%;min-height:46px;
-  border-radius:12px;
-  border:1px solid var(--line);
-  background:rgba(255,255,255,.04);
-  font-size:13px;font-weight:700;color:var(--txt-dim);letter-spacing:-.2px;
-}
-.btn-ghost:active{background:rgba(255,255,255,.09)}
-.link-more{
-  display:inline-block;
-  margin:14px 2px 0;
-  font-size:12px;font-weight:700;
-  color:var(--gold);
-  opacity:.9;
-  letter-spacing:-.2px;
-}
-.link-more:active{opacity:.6}
+.board__head{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.board__title{margin:0;font-size:16px;font-weight:800;letter-spacing:-.45px}
+.board__count{font-size:11.5px;color:var(--txt-dim2);letter-spacing:-.2px}
+.board__intro{margin:0 2px 14px;font-size:12px;line-height:1.6;color:var(--txt-dim);letter-spacing:-.2px}
 
-/* ── 하단 슬로건 ───────────────────────────────── */
-.footer{
-  margin-top:34px;
-  text-align:center;
-  font-size:12.5px;font-weight:700;line-height:1.7;
-  letter-spacing:-.3px;
-  color:rgba(255,255,255,.78);
+.askform{margin:0 0 16px}
+.askform__row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.askform__nick{
+  flex:1 1 auto;min-width:0;
+  min-height:40px;padding:9px 12px;
+  border-radius:11px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  color:#fff;font:inherit;font-size:13px;letter-spacing:-.2px;
+  outline:none;
 }
-.footer .ball{display:inline-block;font-size:15px;transform:translateY(1px)}
-
-/* ── 모달(질문 남기기) ─────────────────────────── */
-.modal{
-  position:fixed;inset:0;z-index:50;
-  display:flex;align-items:flex-end;justify-content:center;
-  padding:0;
-  background:rgba(4,9,20,.66);
-  backdrop-filter:blur(6px);
-  opacity:0;visibility:hidden;
-  transition:opacity .2s ease, visibility .2s;
-}
-.modal.is-open{opacity:1;visibility:visible}
-.modal__sheet{
-  width:100%;max-width:480px;
-  background:linear-gradient(180deg,#14264B 0%,#0E1C3B 100%);
-  border:1px solid rgba(255,255,255,.12);
-  border-bottom:0;
-  border-radius:22px 22px 0 0;
-  padding:18px 18px calc(18px + var(--safe-b));
-  transform:translateY(14px);
-  transition:transform .24s ease;
-  box-shadow:0 -12px 40px rgba(0,0,0,.5);
-}
-.modal.is-open .modal__sheet{transform:translateY(0)}
-.modal__grip{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 14px}
-.modal__title{margin:0 0 6px;font-size:16px;font-weight:800;letter-spacing:-.45px}
-.modal__desc{margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--txt-dim);letter-spacing:-.2px}
-.modal__field{position:relative;margin-bottom:6px}
-textarea#q{
-  width:100%;min-height:104px;
-  padding:13px 14px 26px;
+.askform__nick::placeholder{color:rgba(255,255,255,.34)}
+.askform__nick:focus{border-color:rgba(255,214,10,.55)}
+.askform__field{position:relative}
+textarea#body{
+  width:100%;min-height:92px;
+  padding:12px 14px 24px;
   border-radius:13px;
   background:rgba(255,255,255,.06);
   border:1px solid rgba(255,255,255,.14);
   color:#fff;
   font:inherit;font-size:13.5px;line-height:1.55;
   letter-spacing:-.2px;
-  resize:none;
+  resize:vertical;
   outline:none;
   transition:border-color .16s ease, background .16s ease;
 }
-textarea#q::placeholder{color:rgba(255,255,255,.36)}
-textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.08)}
-.count{
-  position:absolute;right:12px;bottom:9px;
-  font-size:10.5px;color:var(--txt-dim2);
+textarea#body::placeholder{color:rgba(255,255,255,.36)}
+textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,255,.075)}
+.count{position:absolute;right:12px;bottom:8px;font-size:10.5px;color:var(--txt-dim2)}
+.count.is-over{color:#FF9A9A}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.btn-primary{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:52px;
+  margin-top:10px;
+  border-radius:13px;
+  background:linear-gradient(135deg,var(--orange) 0%,var(--orange-lt) 100%);
+  color:#fff;
+  font-size:15.5px;font-weight:800;letter-spacing:-.4px;
+  box-shadow:0 10px 26px rgba(245,106,31,.32), inset 0 -2px 0 rgba(0,0,0,.12);
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
 }
-.modal__actions{display:grid;gap:8px;margin-top:12px}
-.modal__hint{margin:9px 2px 0;font-size:11px;line-height:1.5;color:var(--txt-dim2);letter-spacing:-.1px;text-align:center}
+.btn-primary:active{transform:scale(.978);box-shadow:0 4px 14px rgba(245,106,31,.3)}
+.btn-primary[disabled]{filter:grayscale(.35) brightness(.86);box-shadow:none;cursor:default}
+.btn-ghost{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:44px;
+  margin-top:12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  font-size:12.5px;font-weight:700;color:var(--txt-dim);letter-spacing:-.2px;
+}
+.btn-ghost:active{background:rgba(255,255,255,.09)}
+.askform__hint{margin:9px 2px 0;font-size:11px;line-height:1.5;color:var(--txt-dim2);letter-spacing:-.1px;text-align:center}
 .shake{animation:shake .32s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.qlist{display:flex;flex-direction:column;gap:9px}
+.q{
+  padding:12px 13px 13px;
+  border-radius:13px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);
+}
+.q--new{animation:qin .35s ease}
+@keyframes qin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.q__head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.q__name{font-size:12px;font-weight:800;letter-spacing:-.2px;color:var(--gold)}
+.q__time{font-size:10.5px;color:var(--txt-dim2);letter-spacing:-.1px}
+.q__body{margin:0;font-size:13px;line-height:1.6;letter-spacing:-.2px;color:rgba(255,255,255,.92);white-space:pre-wrap;overflow-wrap:anywhere}
+.q__reply{
+  margin:10px 0 0;
+  padding:9px 11px;
+  border-radius:10px;
+  background:rgba(245,106,31,.11);
+  border-left:2.5px solid var(--orange);
+}
+.q__reply-who{display:block;font-size:10.5px;font-weight:800;color:var(--orange-lt);letter-spacing:-.1px;margin-bottom:3px}
+.q__reply p{margin:0;font-size:12.5px;line-height:1.55;letter-spacing:-.2px;color:rgba(255,255,255,.88);white-space:pre-wrap;overflow-wrap:anywhere}
+.q__hidden{font-size:11.5px;color:var(--txt-dim2);margin-top:6px}
+.board__empty,.board__state{
+  padding:22px 14px;
+  text-align:center;
+  font-size:12.5px;line-height:1.6;color:var(--txt-dim2);letter-spacing:-.2px;
+  border-radius:13px;
+  border:1px dashed rgba(255,255,255,.14);
+}
+.board__state--err{border-color:rgba(255,154,154,.45);color:#FFC9C9;background:rgba(255,120,120,.06)}
+.board__state button{margin-top:9px;font-size:12px;font-weight:800;color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 
 /* ── 토스트 ───────────────────────────────────── */
 .toast{
@@ -317,6 +334,16 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
 }
 .toast.is-open{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
+/* ── 하단 슬로건 ───────────────────────────────── */
+.footer{
+  margin-top:34px;
+  text-align:center;
+  font-size:12.5px;font-weight:700;line-height:1.7;
+  letter-spacing:-.3px;
+  color:rgba(255,255,255,.78);
+}
+.footer .ball{display:inline-block;font-size:15px;transform:translateY(1px)}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   .ticker__track{animation:none;transform:none}
@@ -326,14 +353,18 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
 </head>
 <body>
 
-<a class="ticker" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener" aria-label="새 영상 3화 보러 가기">
+<a class="ticker" href="https://www.youtube.com/watch?v=kK-wn4J7cnU" target="_blank" rel="noopener" aria-label="새 영상 4화 보러 가기">
   <div class="ticker__track" aria-hidden="true">
-    <span>🔥 새 영상 | 공 한 번 못 만지는 140kg 거인들이 경기장을 지배하는 법 (3화 공개!)</span>
-    <span>🔥 새 영상 | 공 한 번 못 만지는 140kg 거인들이 경기장을 지배하는 법 (3화 공개!)</span>
+    <span>🔥 새 영상 | 54번은 미끼였다 — 쿼터백을 속이는 수비 11명의 두뇌 싸움 (4화 공개!)</span>
+    <span>🔥 새 영상 | 54번은 미끼였다 — 쿼터백을 속이는 수비 11명의 두뇌 싸움 (4화 공개!)</span>
   </div>
 </a>
 
 <div class="shell">
+
+  <div class="notice" id="movedNotice" role="status">
+    <span>📍 새 주소로 이전했어요. 질문 게시판은 <a id="movedLink" href="#">새 주소</a>에서 열립니다.</span>
+  </div>
 
   <header class="profile">
     <div class="avatar"><img src="assets/profile.jpg" alt="오늘부터 미식축구 채널 프로필" width="78" height="78"></div>
@@ -357,9 +388,22 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
     <section class="section">
       <div class="section__head">
         <h2 class="section__title">👀 처음 봐도 재밌는 미식축구</h2>
+        <p class="section__sub">최신순 · 본편 1~4화</p>
       </div>
 
       <div class="grid">
+        <a class="card" href="https://www.youtube.com/watch?v=kK-wn4J7cnU" target="_blank" rel="noopener">
+          <div class="card__thumb">
+            <img src="assets/thumb_ep4.jpg" alt="54번은 미끼였다 4화 썸네일" loading="eager" width="800" height="450">
+            <span class="card__badge card__badge--new">NEW</span>
+            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
+          </div>
+          <div class="card__body">
+            <p class="card__title">54번은 미끼였다 — 쿼터백을 속이는 수비</p>
+            <span class="card__meta">본편 · 4화<i class="tag-new">NEW</i></span>
+          </div>
+        </a>
+
         <a class="card" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">
           <div class="card__thumb">
             <img src="assets/thumb_ep3.jpg" alt="공 한 번 못 만지는 140kg 거인들 3화 썸네일" loading="eager" width="800" height="450">
@@ -367,13 +411,13 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
           </div>
           <div class="card__body">
             <p class="card__title">공 한 번 못 만지는 140kg 거인들 (3화)</p>
-            <span class="card__meta">본편 · 3화<i class="tag-new">NEW</i></span>
+            <span class="card__meta">본편 · 3화</span>
           </div>
         </a>
 
         <a class="card" href="https://www.youtube.com/watch?v=vjZ7Nis7L6E" target="_blank" rel="noopener">
           <div class="card__thumb">
-            <img src="assets/thumb_ep2.jpg" alt="관중석에선 뻔한 패스, 선수 눈엔? 2화 썸네일" loading="eager" width="800" height="450">
+            <img src="assets/thumb_ep2.jpg" alt="관중석에선 뻔한 패스, 선수 눈엔? 2화 썸네일" loading="lazy" width="800" height="450">
             <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
           </div>
           <div class="card__body">
@@ -392,30 +436,34 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
             <span class="card__meta">본편 · 1화</span>
           </div>
         </a>
-
-        <a class="card" href="https://youtube.com/shorts/KbFmk-H62Xk" target="_blank" rel="noopener">
-          <div class="card__thumb">
-            <img src="assets/thumb_short1.jpg" alt="일부러 공을 땅에 패대기치는 이유 쇼츠 썸네일" loading="lazy" width="800" height="450">
-            <span class="card__badge">Shorts</span>
-            <span class="card__play"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7-11-7z"/></svg></span>
-          </div>
-          <div class="card__body">
-            <p class="card__title">일부러 공을 땅에 패대기치는 이유 #shorts</p>
-            <span class="card__meta">쇼츠 · 55초</span>
-          </div>
-        </a>
       </div>
 
-      <a class="link-more" href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA/videos" target="_blank" rel="noopener">채널 영상 전체 보기 →</a>
+      <a class="link-more" href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA/videos" target="_blank" rel="noopener" style="display:inline-block;margin:14px 2px 0;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:-.2px">채널 영상 전체 보기 →</a>
     </section>
 
-    <section class="ask">
-      <h2 class="ask__title">🙋‍♂️ 경기 보다가 궁금했던 거, 남겨주세요!</h2>
-      <p class="ask__desc">
-        룰·포지션·작전, 뭐든 좋아요.<br>
-        남겨주신 질문은 다음 영상에서 하나씩 풀어드립니다.
-      </p>
-      <button class="btn-primary" id="openModal">글 남기기 ✏️</button>
+    <section class="board" id="board" aria-labelledby="boardTitle">
+      <div class="board__head">
+        <h2 class="board__title" id="boardTitle">🙋‍♂️ 질문 게시판</h2>
+        <span class="board__count" id="boardCount"></span>
+      </div>
+      <p class="board__intro">경기 보다가 궁금했던 거, 여기 남겨주세요. 로그인 없이 바로 올라가고, 영상에서 하나씩 풀어드립니다.</p>
+
+      <form class="askform" id="askForm" novalidate>
+        <div class="askform__row">
+          <input class="askform__nick" id="nick" type="text" maxlength="20" placeholder="닉네임 (선택)" autocomplete="nickname" aria-label="닉네임 (선택)">
+        </div>
+        <div class="askform__field">
+          <textarea id="body" maxlength="500" placeholder="예) 블리츠가 뭐예요? / 쿼터백은 왜 공을 안 던지고 뛰어요?" aria-label="질문 내용" required></textarea>
+          <span class="count" id="count">0/500</span>
+        </div>
+        <input class="hp" id="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn-primary" id="submitBtn" type="submit">질문 남기기 🏈</button>
+        <p class="askform__hint">광고·욕설·링크 도배는 예고 없이 지워질 수 있어요.</p>
+      </form>
+
+      <div class="qlist" id="list" aria-live="polite"></div>
+      <div class="board__state" id="listState">질문을 불러오는 중…</div>
+      <button class="btn-ghost" id="moreBtn" type="button" hidden>이전 질문 더 보기</button>
     </section>
   </main>
 
@@ -424,114 +472,224 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
   </footer>
 </div>
 
-<!-- 질문 남기기 모달 -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
-  <div class="modal__sheet">
-    <div class="modal__grip"></div>
-    <h2 class="modal__title" id="modalTitle">궁금한 걸 남겨주세요 🙋‍♂️</h2>
-    <p class="modal__desc">여기 적으면 질문이 복사되고, 3화 댓글창으로 바로 이동합니다. 붙여넣기만 하면 끝!</p>
-    <div class="modal__field">
-      <textarea id="q" maxlength="300" placeholder="예) 블리츠가 뭐예요? / 쿼터백은 왜 공을 안 던지고 뛰어요?"></textarea>
-      <span class="count" id="count">0/300</span>
-    </div>
-    <div class="modal__actions">
-      <a class="btn-primary" id="sendQ" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">질문 복사하고 3화 댓글에 남기기 🏈</a>
-      <a class="btn-ghost" id="justWatch" href="https://www.youtube.com/watch?v=m7k88-pFPwU" target="_blank" rel="noopener">그냥 3화 보러 가기</a>
-    </div>
-    <p class="modal__hint">복사만 되고 어디에도 자동 전송되지 않아요.</p>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
-  var $ = function(id){ return document.getElementById(id); };
-  var modal = $("modal"), q = $("q"), count = $("count"), toast = $("toast");
-  var lastFocus = null, toastTimer = null;
 
-  /* 토스트 */
-  function showToast(msg){
+  /* 새 주소(Render) — 값이 있으면 GitHub Pages 방문자에게 이전 안내를 띄웁니다. */
+  var HUB_URL = "";
+  var IS_OLD_HOST = /(^|\.)github\.io$/i.test(location.hostname);
+
+  var $ = function(id){ return document.getElementById(id); };
+  var toast = $("toast"), toastTimer = null;
+  var list = $("list"), listState = $("listState"), moreBtn = $("moreBtn");
+  var form = $("askForm"), nick = $("nick"), body = $("body"), count = $("count");
+  var hp = $("website"), submitBtn = $("submitBtn"), boardCount = $("boardCount");
+  var formShownAt = Date.now();
+  var offset = 0, limit = 20, total = 0, loading = false;
+
+  function showToast(msg, ms){
     toast.textContent = msg;
     toast.classList.add("is-open");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove("is-open"); }, 2600);
+    toastTimer = setTimeout(function(){ toast.classList.remove("is-open"); }, ms || 2800);
   }
 
-  /* 클립보드 (실패 시 예비 경로) */
-  function copyText(text){
-    if (navigator.clipboard && window.isSecureContext){
-      return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
-    }
-    return Promise.resolve(legacyCopy(text));
-  }
-  function legacyCopy(text){
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "-1000px";
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
-    document.body.removeChild(ta);
-    return ok;
+  function timeAgo(iso){
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var diff = Math.max(0, Date.now() - t) / 1000;
+    if (diff < 60) return "방금 전";
+    if (diff < 3600) return Math.floor(diff / 60) + "분 전";
+    if (diff < 86400) return Math.floor(diff / 3600) + "시간 전";
+    if (diff < 86400 * 7) return Math.floor(diff / 86400) + "일 전";
+    var d = new Date(t);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   }
 
-  /* 모달 열기/닫기 */
-  function openModal(){
-    lastFocus = document.activeElement;
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden","false");
-    document.body.style.overflow = "hidden";
-    setTimeout(function(){ q.focus(); }, 220);
-  }
-  function closeModal(){
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden","true");
-    document.body.style.overflow = "";
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  $("openModal").addEventListener("click", openModal);
-  modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
-    if (e.key === "Tab" && modal.classList.contains("is-open")){
-      var f = modal.querySelectorAll("textarea, button");
-      var first = f[0], last = f[f.length-1];
-      if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  function makeQuestion(q, isNew){
+    var wrap = document.createElement("article");
+    wrap.className = "q" + (isNew ? " q--new" : "");
+    wrap.dataset.id = q.id;
+
+    var head = document.createElement("div");
+    head.className = "q__head";
+    var name = document.createElement("span");
+    name.className = "q__name";
+    name.textContent = q.name || "익명";
+    var time = document.createElement("span");
+    time.className = "q__time";
+    time.textContent = timeAgo(q.created_at);
+    head.appendChild(name);
+    head.appendChild(time);
+
+    var text = document.createElement("p");
+    text.className = "q__body";
+    text.textContent = q.body;
+
+    wrap.appendChild(head);
+    wrap.appendChild(text);
+
+    if (q.reply) {
+      var rep = document.createElement("div");
+      rep.className = "q__reply";
+      var who = document.createElement("span");
+      who.className = "q__reply-who";
+      who.textContent = "🎬 오늘부터 미식축구";
+      var rp = document.createElement("p");
+      rp.textContent = q.reply;
+      rep.appendChild(who);
+      rep.appendChild(rp);
+      wrap.appendChild(rep);
     }
+
+    if (q.status === "hidden") {
+      var hid = document.createElement("p");
+      hid.className = "q__hidden";
+      hid.textContent = "(숨김 처리된 글)";
+      wrap.appendChild(hid);
+    }
+    return wrap;
+  }
+
+  function setState(html, isError, retry){
+    listState.hidden = false;
+    listState.className = "board__state" + (isError ? " board__state--err" : "");
+    if (retry) {
+      listState.textContent = "";
+      var span = document.createElement("span");
+      span.textContent = html;
+      listState.appendChild(span);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "다시 불러오기";
+      btn.addEventListener("click", function(){ load(true); });
+      listState.appendChild(document.createElement("br"));
+      listState.appendChild(btn);
+    } else {
+      listState.textContent = html;
+    }
+  }
+
+  function load(reset){
+    if (loading) return;
+    loading = true;
+    if (reset) {
+      offset = 0;
+      list.textContent = "";
+      moreBtn.hidden = true;
+    }
+    setState(reset ? "질문을 불러오는 중…" : "불러오는 중…");
+    fetch("/api/questions?limit=" + limit + "&offset=" + offset, { headers: { "Accept": "application/json" } })
+      .then(function(r){
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(data){
+        if (!data || !data.ok) throw new Error("bad payload");
+        total = data.total || 0;
+        boardCount.textContent = total ? "질문 " + total + "개" : "";
+        var items = data.items || [];
+        items.forEach(function(q){ list.appendChild(makeQuestion(q, false)); });
+        offset += items.length;
+        listState.hidden = true;
+        moreBtn.hidden = offset >= total;
+        if (!total) {
+          listState.hidden = false;
+          listState.className = "board__state board__empty";
+          listState.textContent = "아직 질문이 없어요. 첫 질문의 주인공이 되어보세요!";
+        }
+      })
+      .catch(function(){
+        setState("질문 목록을 불러오지 못했어요. 서버가 잠들었다 깨어나는 중이면 1분쯤 걸릴 수 있어요.", true, true);
+      })
+      .then(function(){ loading = false; });
+  }
+
+  /* 질문 남기기 */
+  body.addEventListener("input", function(){
+    var len = body.value.length;
+    count.textContent = len + "/500";
+    count.classList.toggle("is-over", len > 500);
   });
 
-  q.addEventListener("input", function(){
-    count.textContent = q.value.length + "/300";
-    $("sendQ").classList.toggle("is-idle", q.value.trim().length === 0);
-  });
-  $("sendQ").classList.add("is-idle");
-
-  /* 질문 복사 → 3화 댓글창 (링크는 그대로 기본 동작으로 새 창 열림) */
-  $("sendQ").addEventListener("click", function(e){
-    var text = q.value.trim();
-    if (!text){
-      e.preventDefault();
-      q.classList.add("shake");
-      setTimeout(function(){ q.classList.remove("shake"); }, 360);
-      showToast("질문을 먼저 적어주세요 ✏️");
-      q.focus();
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (submitBtn.disabled) return;
+    var text = body.value.trim();
+    if (text.length < 2) {
+      body.classList.add("shake");
+      setTimeout(function(){ body.classList.remove("shake"); }, 360);
+      showToast("질문을 2자 이상 적어주세요 ✏️");
+      body.focus();
       return;
     }
-    copyText(text);
-    showToast("질문을 복사했어요! 댓글창에 붙여넣기만 하세요 🏈");
-    setTimeout(closeModal, 120);
+    submitBtn.disabled = true;
+    submitBtn.textContent = "올리는 중…";
+    fetch("/api/questions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name: nick.value.trim(),
+        body: text,
+        website: hp.value,
+        elapsed: (Date.now() - formShownAt) / 1000
+      })
+    })
+      .then(function(r){ return r.json().then(function(d){ return { status: r.status, data: d }; }); })
+      .then(function(res){
+        if (!res.data || !res.data.ok) {
+          throw new Error((res.data && res.data.error) || "질문을 올리지 못했어요.");
+        }
+        var q = res.data.item;
+        total += 1;
+        boardCount.textContent = "질문 " + total + "개";
+        listState.hidden = true;
+        var node = makeQuestion(q, true);
+        list.insertBefore(node, list.firstChild);
+        body.value = "";
+        count.textContent = "0/500";
+        formShownAt = Date.now();
+        showToast("질문이 올라갔어요! 영상에서 만나요 🏈");
+        node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      })
+      .catch(function(err){
+        showToast(err.message || "질문을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.", 3600);
+      })
+      .then(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = "질문 남기기 🏈";
+      });
   });
 
-  $("justWatch").addEventListener("click", function(){
-    setTimeout(closeModal, 120);
-  });
+  moreBtn.addEventListener("click", function(){ load(false); });
+
+  /* 이전 주소(GitHub Pages)에서는 게시판 서버가 없으므로 글쓰기를 막고 안내만 합니다. */
+  if (IS_OLD_HOST) {
+    form.hidden = true;
+    listState.hidden = false;
+    listState.className = "board__state";
+    listState.textContent = HUB_URL
+      ? "질문 게시판은 새 주소에서 열립니다."
+      : "질문 게시판은 곧 새 주소에서 열립니다.";
+    if (HUB_URL) {
+      var notice = $("movedNotice"), link = $("movedLink");
+      link.href = HUB_URL;
+      notice.classList.add("is-on");
+      listState.appendChild(document.createElement("br"));
+      var a = document.createElement("a");
+      a.href = HUB_URL;
+      a.textContent = HUB_URL.replace(/^https?:\/\//, "");
+      a.style.fontSize = "12px";
+      a.style.fontWeight = "800";
+      a.style.color = "var(--gold)";
+      a.style.textDecoration = "underline";
+      listState.appendChild(a);
+    }
+    return;
+  }
 
   /* 링크 공유 */
   $("shareBtn").addEventListener("click", function(){
@@ -541,12 +699,23 @@ textarea#q:focus{border-color:rgba(255,214,10,.6);background:rgba(255,255,255,.0
       text: "미식축구(NFL), 처음 봐도 소름 돋게 — 룰 몰라도 OK!",
       url: url
     };
-    if (navigator.share){
+    if (navigator.share) {
       navigator.share(data).catch(function(){});
       return;
     }
-    copyText(url).then(function(){ showToast("링크를 복사했어요! 붙여넣기만 하세요 🔗"); });
+    var tmp = document.createElement("textarea");
+    tmp.value = url;
+    tmp.style.position = "fixed";
+    tmp.style.top = "-1000px";
+    document.body.appendChild(tmp);
+    tmp.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(tmp);
+    showToast(ok ? "링크를 복사했어요! 🔗" : url);
   });
+
+  load(true);
 })();
 </script>
 </body>

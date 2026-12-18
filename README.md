@@ -1,39 +1,92 @@
-# 오늘부터 미식축구 — 링크 허브
+# 오늘부터 미식축구 — 링크 허브 + 질문 게시판
 
-유튜브 채널 **오늘부터 미식축구**의 공식 링크 허브 페이지입니다.
-미식축구(NFL)를 처음 보는 사람도 순서대로 따라 볼 수 있게, 본편·쇼츠와 질문 창구를 한 화면에 모았습니다.
+유튜브 채널 **오늘부터 미식축구**의 공식 링크 허브입니다. 미식축구(NFL)를 처음 보는 사람도
+1화부터 순서대로 따라 볼 수 있게 본편 영상을 모았고, 방문자가 로그인 없이 질문을 남길 수 있는
+**실제 게시판**이 함께 동작합니다.
 
-- 공개 주소: https://jmbae84-cell.github.io/nfl-from-today/
+- 운영 주소: https://nfl-from-today.onrender.com/
 - 채널: https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA
 
 ## 구성
 
 | 위치 | 내용 |
 | --- | --- |
-| 상단 티커 | 새 영상(3화) 안내 · 클릭 시 3화로 이동 |
+| 상단 티커 | 새 영상(4화) 안내 · 클릭 시 4화로 이동 |
 | 프로필 | 채널 프로필·소개, `유튜브 구독`, `링크 공유` |
-| 섹션 1 | 3화 / 2화 / 1화 / 쇼츠 카드 (2열, 썸네일 클릭 시 해당 영상) |
-| 섹션 2 | `글 남기기 ✏️` → 질문 작성 → 복사 후 3화 댓글창으로 이동 |
+| 섹션 1 | 본편 4화 → 3화 → 2화 → 1화 (2열 카드, 썸네일 클릭 시 해당 영상) |
+| 섹션 2 | 질문 게시판 — 닉네임(선택) + 질문 작성 → 목록에 바로 노출, 관리자 답글 표시 |
 | 하단 | 슬로건 (외부 광고 배너 없음) |
 
 ## 파일
 
 ```
-index.html            한 페이지 (CSS·JS 인라인, 외부 라이브러리 없음)
-assets/profile.jpg    채널 프로필
-assets/thumb_ep1.jpg  1화 썸네일 (미국은 왜 슈퍼볼에 미칠까?)
-assets/thumb_ep2.jpg  2화 썸네일 (관중석에선 뻔한 패스, 선수 눈엔?)
-assets/thumb_ep3.jpg  3화 썸네일 (140kg 거인들)
-assets/thumb_short1.jpg 쇼츠 썸네일 (일부러 공을 땅에 패대기치는 이유)
-assets/og.jpg         공유 미리보기 이미지 1200×630
+index.html          링크 허브 + 게시판 화면 (CSS·JS 인라인, 외부 라이브러리 없음)
+admin.html          질문 관리 화면 (/admin, 검색엔진 noindex)
+server.py           Flask 서버 — 페이지 제공 + 질문 API
+requirements.txt    Flask, gunicorn, psycopg2-binary
+tests/test_api.py   API 테스트 (임시 SQLite로 34개 항목 검사)
+assets/             프로필·썸네일(1~4화)·공유 이미지
+data/               로컬 SQLite 저장 위치 (git 제외)
 ```
 
-## 수정 방법
+## API
 
-1. 새 화를 올리면 `index.html`의 카드 하나를 복사해 썸네일·제목·링크(`watch?v=...`)만 바꿉니다.
-   썸네일은 `https://i.ytimg.com/vi/<영상ID>/maxresdefault.jpg`에서 800×450으로 줄여 `assets/`에 넣습니다.
-2. 상단 티커 문구와 링크도 같은 영상으로 맞춥니다.
-3. `main` 브랜치에 커밋·푸시하면 GitHub Pages가 자동 반영합니다(반영까지 수십 초).
+| 메서드 | 주소 | 설명 |
+| --- | --- | --- |
+| GET | `/api/questions?limit=20&offset=0` | 최신순 질문 목록 (숨김 제외) |
+| POST | `/api/questions` | 질문 작성. `{name, body, website(허니팟), elapsed}` |
+| POST | `/api/questions/<id>/reply` | 관리자 답글. 헤더 `X-Admin-Token` |
+| POST | `/api/questions/<id>/status` | `{"status":"hidden"|"ok"}` 숨김/복구 |
+| GET | `/api/admin/questions` | 숨김 포함 목록 (관리자) |
+| GET | `/healthz` | 상태·DB 종류·질문 수 |
 
-질문 수집은 서버 없이 동작합니다: 입력한 질문을 클립보드에 복사한 뒤 3화 댓글창을 열어 주므로,
-방문자가 붙여넣기만 하면 됩니다. 페이지 어디에도 이메일 주소를 노출하지 않습니다.
+도배·빈 글 방지: 같은 IP 10분 3건 / 하루 15건, 허니팟 입력칸, 제출 시간 1.2초 미만 차단,
+2~500자 제한, 링크 2개 이상·광고성 키워드 차단, 제어문자 제거. IP는 원문 대신
+솔트 해시(`IP_SALT`)로만 저장합니다.
+
+## 저장소
+
+- `DATABASE_URL`(Postgres)이 있으면 Postgres, 없으면 `DATA_DIR/questions.db`(SQLite)를 씁니다.
+- **Render 무료 웹서비스는 파일시스템이 휘발성**이라(spin-down·재배포마다 삭제) 운영에서는
+  반드시 Postgres(`DATABASE_URL`)를 연결해야 질문이 남습니다. Render 무료 Postgres는 생성
+  30일 뒤 만료되므로, 만료 없는 무료 Postgres(예: Neon)를 권장합니다.
+
+## 환경변수
+
+| 이름 | 필수 | 설명 |
+| --- | --- | --- |
+| `DATABASE_URL` | 운영 필수 | Postgres 연결 문자열 (`postgres://` 자동 변환) |
+| `ADMIN_TOKEN` | 권장 | 관리자 답글·숨김 토큰. 없으면 관리자 기능 꺼짐 |
+| `IP_SALT` | 권장 | IP 해시 솔트 |
+| `DATA_DIR` | 선택 | SQLite 파일 위치 (기본 `./data`) |
+
+## 배포 (Render)
+
+1. Render 대시보드 → **New → Web Service** → 저장소 `jmbae84-cell/nfl-from-today` 선택
+2. Name `nfl-from-today` (Free 인스턴스), Runtime **Python**
+3. Build `pip install -r requirements.txt` / Start `gunicorn --bind 0.0.0.0:$PORT server:app`
+4. Environment에 `DATABASE_URL`, `ADMIN_TOKEN`, `IP_SALT` 입력 후 배포
+5. `https://nfl-from-today.onrender.com/healthz`가 `{"ok": true}`인지 확인
+
+무료 인스턴스는 15분 무트래픽이면 잠들고, 첫 접속에 최대 1분 걸립니다(화면에 안내 문구 있음).
+
+## 관리자 사용법
+
+`https://nfl-from-today.onrender.com/admin` → 관리자 토큰 입력 → 질문마다 답글 작성/저장,
+광고 글은 `숨기기`. 토큰은 그 브라우저에만 저장됩니다.
+
+## 로컬 실행
+
+```bash
+pip install -r requirements.txt
+ADMIN_TOKEN=dev-token python3 server.py     # http://localhost:8000
+python3 tests/test_api.py                   # API 테스트
+```
+
+## 영상 추가 방법
+
+1. 새 화가 공개되면 `https://i.ytimg.com/vi/<영상ID>/maxresdefault.jpg`를 800×450으로 줄여
+   `assets/thumb_epN.jpg`로 저장
+2. `index.html`의 카드 하나를 복사해 썸네일·제목·링크(`watch?v=...`)·화수를 바꾸고 맨 위에 배치
+3. 상단 티커 문구·링크와 `og:description`의 화수 범위도 함께 수정
+4. `main`에 커밋·푸시 후 Render에서 배포 (저장소 연결 시 자동 배포 가능)

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""질문 게시판 API 로컬 테스트 (Flask test client + 임시 SQLite).
+
+실행: python3 tests/test_api.py
+"""
+
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+TMP = tempfile.mkdtemp(prefix="nfthub-")
+os.environ["DATA_DIR"] = TMP
+os.environ["ADMIN_TOKEN"] = "test-admin-token"
+os.environ.pop("DATABASE_URL", None)
+
+import server  # noqa: E402
+
+client = server.app.test_client()
+ok_count = 0
+
+
+def check(label, cond, extra=""):
+    global ok_count
+    if not cond:
+        print("FAIL  %s %s" % (label, extra))
+        raise SystemExit(1)
+    ok_count += 1
+    print("ok    %s" % label)
+
+
+def post(payload, headers=None):
+    return client.post("/api/questions", data=json.dumps(payload),
+                       content_type="application/json", headers=headers or {})
+
+
+# 1. 빈 목록
+r = client.get("/api/questions")
+check("GET 빈 목록", r.status_code == 200 and r.get_json()["total"] == 0, r.data[:120])
+
+# 2. 정상 작성
+r = post({"name": "축구초보", "body": "블리츠가 뭐예요?", "website": "", "elapsed": 5})
+check("POST 정상 작성 201", r.status_code == 201, r.data[:160])
+item = r.get_json()["item"]
+check("작성 응답 필드", item["id"] > 0 and item["name"] == "축구초보" and item["reply"] is None, item)
+
+# 3. 목록 반영
+r = client.get("/api/questions")
+d = r.get_json()
+check("GET 목록 1건", d["total"] == 1 and d["items"][0]["body"] == "블리츠가 뭐예요?", d)
+
+# 4. 닉네임 없으면 익명
+r = post({"body": "쿼터백은 왜 뛰어요?", "elapsed": 5})
+check("닉네임 없음 → 익명", r.status_code == 201 and r.get_json()["item"]["name"] == "익명", r.data[:160])
+
+# 5. 빈 글 / 짧은 글
+r = post({"body": "   ", "elapsed": 5})
+check("빈 글 거부", r.status_code == 400 and r.get_json()["code"] == "short", r.data[:160])
+r = post({"body": "a", "elapsed": 5})
+check("1자 거부", r.status_code == 400, r.data[:160])
+
+# 6. 500자 경계
+r = post({"body": "가" * 500, "elapsed": 5})
+check("500자 허용", r.status_code == 201, r.data[:120])
+r = post({"body": "가" * 501, "elapsed": 5})
+check("501자 거부", r.status_code == 400 and r.get_json()["code"] == "long", r.data[:160])
+
+# 7. 허니팟 / 너무 빠른 제출
+r = post({"body": "정상 질문입니다", "website": "http://spam.example", "elapsed": 5})
+check("허니팟 거부", r.status_code == 400 and r.get_json()["code"] == "hp", r.data[:160])
+r = post({"body": "정상 질문입니다", "elapsed": 0.2})
+check("빠른 제출 거부", r.status_code == 429 and r.get_json()["code"] == "fast", r.data[:160])
+
+# 8. 링크 도배 / 금지어
+r = post({"body": "http://a.com 그리고 http://b.com 확인", "elapsed": 5})
+check("링크 2개 거부", r.status_code == 400 and r.get_json()["code"] == "links", r.data[:160])
+r = post({"body": "카지노 추천 좀", "elapsed": 5})
+check("금지어 거부", r.status_code == 400 and r.get_json()["code"] == "blocked", r.data[:160])
+
+# 9. 10분 3건 도배 제한 (위에서 3건 성공: 정상/익명/500자)
+r = post({"body": "네 번째 질문이에요", "elapsed": 5})
+check("10분 3건 초과 429", r.status_code == 429 and r.get_json()["code"] == "rate", r.data[:160])
+
+# 10. 관리자 답글
+qid = item["id"]
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "블리츠는 수비진 전원 돌진이에요"}),
+                content_type="application/json")
+check("토큰 없이 답글 403", r.status_code == 403, r.data[:160])
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "블리츠는 수비진 전원 돌진이에요"}),
+                content_type="application/json", headers={"X-Admin-Token": "wrong"})
+check("틀린 토큰 403", r.status_code == 403, r.data[:160])
+r = client.post("/api/questions/%d/reply" % qid, data=json.dumps({"reply": "블리츠는 수비진 전원 돌진이에요"}),
+                content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
+check("관리자 답글 저장", r.status_code == 200 and r.get_json()["item"]["reply"].startswith("블리츠"), r.data[:160])
+r = client.get("/api/questions")
+_check_item = [i for i in r.get_json()["items"] if i["id"] == qid][0]
+check("목록에 답글 노출", _check_item["reply"].startswith("블리츠"), _check_item)
+
+# 11. 숨김 / 복구
+r = client.post("/api/questions/%d/status" % qid, data=json.dumps({"status": "hidden"}),
+                content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
+check("숨김 처리", r.status_code == 200, r.data[:120])
+r = client.get("/api/questions")
+check("숨긴 글 목록 제외", all(i["id"] != qid for i in r.get_json()["items"]), r.data[:200])
+r = client.get("/api/admin/questions", headers={"X-Admin-Token": "test-admin-token"})
+check("관리자 목록엔 포함", any(i["id"] == qid and i["status"] == "hidden" for i in r.get_json()["items"]), r.data[:200])
+client.post("/api/questions/%d/status" % qid, data=json.dumps({"status": "ok"}),
+            content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
+check("복구 후 다시 노출", any(i["id"] == qid for i in client.get("/api/questions").get_json()["items"]))
+
+# 12. XSS 문자는 그대로 저장되지만(렌더링은 textContent), 제어문자는 제거
+import sqlite3  # noqa: E402
+_c = sqlite3.connect(server.SQLITE_PATH)
+_c.execute("UPDATE questions SET created_at = '2000-01-01T00:00:00+00:00'")
+_c.commit()
+_c.close()
+r = post({"body": "<script>alert(1)</script>\x00 질문", "elapsed": 5})
+check("제어문자 제거", "\x00" not in r.get_json()["item"]["body"], r.data[:160])
+
+# 13. 없는 id
+r = client.post("/api/questions/99999/reply", data=json.dumps({"reply": "x"}),
+                content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
+check("없는 질문 404", r.status_code == 404, r.data[:120])
+
+# 14. 페이지/정적/헬스
+r = client.get("/")
+check("index.html 200", r.status_code == 200 and b"\xec\xa7\x88\xeb\xac\xb8 \xea\xb2\x8c\xec\x8b\x9c\xed\x8c\x90" in r.data, r.status_code)
+r = client.get("/admin")
+check("admin.html 200 + noindex", r.status_code == 200 and "noindex" in r.headers.get("X-Robots-Tag", ""), r.status_code)
+r = client.get("/assets/thumb_ep4.jpg")
+check("4화 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg", r.status_code)
+r = client.get("/assets/thumb_short1.jpg")
+check("쇼츠 썸네일 제거됨", r.status_code == 404, r.status_code)
+r = client.get("/robots.txt")
+check("robots.txt 200", r.status_code == 200, r.status_code)
+r = client.get("/healthz")
+check("healthz", r.status_code == 200 and r.get_json()["ok"] is True and r.get_json()["db"] == "sqlite", r.data[:160])
+
+# 15. index.html에 옛 흐름(복사 후 댓글)이 남아 있지 않은지
+html = client.get("/").data.decode("utf-8")
+check("클립보드 복사 흐름 제거", "복사하고" not in html and "jmbae84@gmail.com" not in html)
+check("4화 카드 포함", "kK-wn4J7cnU" in html and "thumb_ep4.jpg" in html)
+check("쇼츠 카드 제거", "KbFmk-H62Xk" not in html and "패대기" not in html)
+check("1~4화 순서", html.index("kK-wn4J7cnU") < html.index("m7k88-pFPwU") < html.index("vjZ7Nis7L6E") < html.index("GDDlZQdJf24"))
+
+print("\nALL %d CHECKS PASSED" % ok_count)
