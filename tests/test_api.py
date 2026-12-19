@@ -161,6 +161,9 @@ r = client.get("/admin")
 check("admin.html 200 + noindex", r.status_code == 200 and "noindex" in r.headers.get("X-Robots-Tag", ""), r.status_code)
 r = client.get("/assets/thumb_ep4.jpg")
 check("4화 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg", r.status_code)
+for _ep in ("5", "6", "7"):
+    r = client.get("/assets/thumb_ep%s.jpg" % _ep)
+    check(_ep + "화 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg", r.status_code)
 r = client.get("/assets/thumb_short1.jpg")
 check("쇼츠 썸네일 제거됨", r.status_code == 404, r.status_code)
 r = client.get("/robots.txt")
@@ -172,8 +175,9 @@ check("healthz", r.status_code == 200 and r.get_json()["ok"] is True and r.get_j
 html = client.get("/").data.decode("utf-8")
 check("클립보드 복사 흐름 제거", "복사하고" not in html and "jmbae84@gmail.com" not in html)
 check("4화 카드 포함", "kK-wn4J7cnU" in html and "thumb_ep4.jpg" in html)
+check("5~7화 카드 포함", all(v in html and ("thumb_ep%s.jpg" % e) in html for v, e in (("bJKEN4rNhSU", "5"), ("ZAgtaoI6UUU", "6"), ("ZHFLszhF0ls", "7"))))
 check("쇼츠 카드 제거", "KbFmk-H62Xk" not in html and "패대기" not in html)
-check("1~4화 순서", html.index("kK-wn4J7cnU") < html.index("m7k88-pFPwU") < html.index("vjZ7Nis7L6E") < html.index("GDDlZQdJf24"))
+check("1~7화 순서", html.index("ZHFLszhF0ls") < html.index("ZAgtaoI6UUU") < html.index("bJKEN4rNhSU") < html.index("kK-wn4J7cnU") < html.index("m7k88-pFPwU") < html.index("vjZ7Nis7L6E") < html.index("GDDlZQdJf24"))
 
 # 16. IP 솔트가 DB에 한 번만 만들어지고 유지되는지 (재기동해도 같은 값)
 _salt1 = server.store.ip_salt
