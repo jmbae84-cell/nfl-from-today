@@ -185,6 +185,23 @@ check("NEW 배지는 10화에만", html.count('class="card__badge card__badge--n
 check("몰아보기 카드 포함·본편 앞배치", "adWorlni4Us" in html and "thumb_marathon.jpg" in html and "1~8화 몰아보기" in html and html.index("thumb_marathon.jpg") < html.index("thumb_ep10.jpg"))
 check("공식 문의 이메일만 노출", "nflfromtoday@outlook.com" in html and "jmbae84@gmail.com" not in html and "010-8797" not in html)
 
+# 15-1. 인스타그램(@nfl_from_today)·500명 기념 퀴즈 링크
+import re  # noqa: E402
+
+
+def anchors_to(page, href):
+    return re.findall(r'<a\b[^>]*href="' + re.escape(href) + r'"[^>]*>', page)
+
+
+_IG = "https://www.instagram.com/nfl_from_today/"
+_ig_links = anchors_to(html, _IG)
+check("인스타그램 링크 상단·푸터", len(_ig_links) >= 2 and all('target="_blank"' in a and 'rel="noopener noreferrer"' in a for a in _ig_links), _ig_links)
+check("인스타그램 아이콘·아이디 문구", "@nfl_from_today" in html and "인스타그램" in html)
+_QUIZ = "https://jmbae84-cell.github.io/nfl-hometown-quiz/"
+_quiz_links = anchors_to(html, _QUIZ)
+check("퀴즈 링크 카드", len(_quiz_links) == 1 and 'target="_blank"' in _quiz_links[0] and 'rel="noopener noreferrer"' in _quiz_links[0], _quiz_links)
+check("퀴즈 카드 문구", "나의 NFL 마음의 고향 찾기" in html and "500명 기념" in html and "10문항" in html)
+
 # 16. IP 솔트가 DB에 한 번만 만들어지고 유지되는지 (재기동해도 같은 값)
 _salt1 = server.store.ip_salt
 _salt2 = server.Store().ip_salt

@@ -140,10 +140,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 }
 .icon-btn:active{transform:scale(.93)}
 .icon-btn--yt{background:rgba(245,106,31,.16);border-color:rgba(245,106,31,.5)}
+.icon-btn--ig{background:linear-gradient(135deg, rgba(131,58,180,.30), rgba(225,48,108,.26) 55%, rgba(253,186,116,.24));border-color:rgba(225,48,108,.52)}
 .icon-btn svg{width:20px;height:20px}
 @media (hover:hover){
   .icon-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24)}
   .icon-btn--yt:hover{background:rgba(245,106,31,.3);border-color:var(--orange)}
+  .icon-btn--ig:hover{background:linear-gradient(135deg, rgba(131,58,180,.46), rgba(225,48,108,.42) 55%, rgba(253,186,116,.36));border-color:rgba(253,186,116,.78)}
 }
 
 /* ── 섹션 공통 ─────────────────────────────────── */
@@ -229,13 +231,47 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .feature__title{margin:0 0 5px;font-size:15.5px;font-weight:800;line-height:1.36;letter-spacing:-.45px}
 .feature__desc{margin:0;font-size:12px;line-height:1.5;color:var(--txt-dim);letter-spacing:-.2px}
 
+/* ── 500명 기념 퀴즈 카드 ──────────────────────── */
+.quiz{
+  display:flex;align-items:center;gap:13px;
+  padding:15px 14px;
+  border-radius:18px;
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgba(255,214,10,.20), rgba(255,214,10,0) 58%),
+    linear-gradient(150deg, rgba(245,106,31,.20), rgba(255,255,255,.05));
+  border:1px solid rgba(255,214,10,.46);
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.quiz:active{transform:scale(.978)}
+@media (hover:hover){
+  .quiz:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 14px 32px rgba(0,0,0,.4)}
+}
+.quiz__icon{
+  flex:0 0 auto;
+  width:56px;height:56px;
+  display:grid;place-items:center;
+  border-radius:16px;
+  font-size:28px;line-height:1;
+  background:linear-gradient(140deg, var(--gold), var(--orange) 70%);
+  box-shadow:0 8px 20px rgba(245,106,31,.32);
+}
+.quiz__body{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px}
+.quiz__badge{align-self:flex-start;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:-.1px;background:rgba(255,214,10,.16);color:var(--gold);border:1px solid rgba(255,214,10,.4)}
+.quiz__title{margin:0;font-size:15.5px;font-weight:800;line-height:1.32;letter-spacing:-.45px}
+.quiz__desc{margin:0;font-size:11.5px;line-height:1.5;color:var(--txt-dim);letter-spacing:-.2px}
+.quiz__cta{margin-top:3px;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:-.2px}
+
 @media (max-width:400px){
-  .avatar{width:66px;height:66px}
-  .profile{gap:11px;padding:22px 0 18px}
-  .profile__name{font-size:16.5px}
+  .avatar{width:62px;height:62px}
+  .profile{gap:9px;padding:22px 0 18px}
+  .profile__name{font-size:15.5px}
   .profile__bio{font-size:11.5px}
-  .icon-btn{width:38px;height:38px}
+  .profile__actions{gap:5px}
+  .icon-btn{width:36px;height:36px}
   .icon-btn svg{width:18px;height:18px}
+  .quiz{gap:11px;padding:13px 12px}
+  .quiz__icon{width:48px;height:48px;font-size:24px;border-radius:14px}
 }
 
 /* ── 질문 게시판 ───────────────────────────────── */
@@ -373,6 +409,10 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
   color:rgba(255,255,255,.78);
 }
 .footer .ball{display:inline-block;font-size:15px;transform:translateY(1px)}
+.footer__social{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:11.5px;font-weight:700;letter-spacing:-.1px}
+.footer__social a{color:var(--txt-dim);padding:3px 0}
+.footer__social a:active{color:var(--gold)}
+@media (hover:hover){.footer__social a:hover{color:var(--gold)}}
 .footer__contact{margin:8px 0 0;font-size:11.5px;font-weight:600;letter-spacing:-.1px;color:var(--txt-dim2)}
 .footer__contact a{color:var(--txt-dim);text-decoration:underline;text-underline-offset:2px}
 
@@ -408,6 +448,9 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
       <a class="icon-btn icon-btn--yt" href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA?sub_confirmation=1" target="_blank" rel="noopener" aria-label="유튜브 구독" title="유튜브 구독">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.2" fill="#F56A1F"/><path d="M10.2 8.9v6.2l5.3-3.1-5.3-3.1z" fill="#fff"/></svg>
       </a>
+      <a class="icon-btn icon-btn--ig" href="https://www.instagram.com/nfl_from_today/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @nfl_from_today" title="인스타그램 @nfl_from_today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg>
+      </a>
       <button class="icon-btn" id="shareBtn" aria-label="링크 공유" title="링크 공유">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v11"/><path d="M8.5 6.5 12 3l3.5 3.5"/><path d="M5.5 13v5.5A2.5 2.5 0 0 0 8 21h8a2.5 2.5 0 0 0 2.5-2.5V13"/>
@@ -432,6 +475,22 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
           <p class="feature__title">1~8화 몰아보기 · 이거 하나로 NFL 끝!</p>
           <p class="feature__desc">슈퍼볼부터 턴오버까지, 기초 입문 8편을 한 번에 정리</p>
         </div>
+      </a>
+    </section>
+
+    <section class="section" aria-labelledby="quizTitle">
+      <div class="section__head">
+        <h2 class="section__title" id="quizTitle">🎉 500명 기념 이벤트</h2>
+        <p class="section__sub">10문항 성향 테스트</p>
+      </div>
+      <a class="quiz" href="https://jmbae84-cell.github.io/nfl-hometown-quiz/" target="_blank" rel="noopener noreferrer">
+        <span class="quiz__icon" aria-hidden="true">🧭</span>
+        <span class="quiz__body">
+          <span class="quiz__badge">500명 기념 · 10문항</span>
+          <span class="quiz__title">나의 NFL 마음의 고향 찾기</span>
+          <span class="quiz__desc">질문 10개만 고르면 성향에 맞는 NFL 32개 팀 1·2순위를 찾아줘요. 처음 보셔도 OK!</span>
+          <span class="quiz__cta">테스트 시작하기 →</span>
+        </span>
       </a>
     </section>
 
@@ -585,6 +644,10 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
 
   <footer class="footer">
     모두가 미식축구 보는 그날까지, 오늘부터 미식축구! <span class="ball">🏈</span>
+    <nav class="footer__social" aria-label="채널 소셜 링크">
+      <a href="https://www.youtube.com/channel/UCGKHR4LgNj5BNpAelfAnOxA" target="_blank" rel="noopener noreferrer">YouTube 오늘부터 미식축구</a>
+      <a href="https://www.instagram.com/nfl_from_today/" target="_blank" rel="noopener noreferrer">Instagram @nfl_from_today</a>
+    </nav>
     <p class="footer__contact">채널 문의 · <a href="mailto:nflfromtoday@outlook.com">nflfromtoday@outlook.com</a></p>
   </footer>
 </div>
