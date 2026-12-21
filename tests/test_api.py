@@ -164,6 +164,8 @@ check("4화 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg",
 for _ep in ("5", "6", "7", "8", "9", "10"):
     r = client.get("/assets/thumb_ep%s.jpg" % _ep)
     check(_ep + "화 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg", r.status_code)
+r = client.get("/assets/thumb_marathon.jpg")
+check("몰아보기 썸네일 200", r.status_code == 200 and r.mimetype == "image/jpeg", r.status_code)
 r = client.get("/assets/thumb_short1.jpg")
 check("쇼츠 썸네일 제거됨", r.status_code == 404, r.status_code)
 r = client.get("/robots.txt")
@@ -180,6 +182,8 @@ check("5~10화 카드 포함", all(v in html and ("thumb_ep%s.jpg" % e) in html 
 check("쇼츠 카드 제거", "KbFmk-H62Xk" not in html and "패대기" not in html)
 check("1~10화 순서", html.index("BUG8Ap-Wo8Q") < html.index("uFQy6uqoO4M") < html.index("8jzlPelsZZ8") < html.index("ZHFLszhF0ls") < html.index("ZAgtaoI6UUU") < html.index("bJKEN4rNhSU") < html.index("kK-wn4J7cnU") < html.index("m7k88-pFPwU") < html.index("vjZ7Nis7L6E") < html.index("GDDlZQdJf24"))
 check("NEW 배지는 10화에만", html.count('class="card__badge card__badge--new"') == 1 and html.count('tag-new">NEW') == 1 and html.index('class="card__badge card__badge--new"') > html.index('BUG8Ap-Wo8Q') and html.index('class="card__badge card__badge--new"') < html.index('uFQy6uqoO4M'))
+check("몰아보기 카드 포함·본편 앞배치", "adWorlni4Us" in html and "thumb_marathon.jpg" in html and "1~8화 몰아보기" in html and html.index("thumb_marathon.jpg") < html.index("thumb_ep10.jpg"))
+check("공식 문의 이메일만 노출", "nflfromtoday@outlook.com" in html and "jmbae84@gmail.com" not in html and "010-8797" not in html)
 
 # 16. IP 솔트가 DB에 한 번만 만들어지고 유지되는지 (재기동해도 같은 값)
 _salt1 = server.store.ip_salt

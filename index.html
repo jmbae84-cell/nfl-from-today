@@ -200,6 +200,35 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card__meta{font-size:10.5px;color:var(--txt-dim2);letter-spacing:-.1px}
 .card__meta .tag-new{font-style:normal;font-weight:800;color:var(--gold);margin-left:3px}
 
+/* ── 입문 추천 · 몰아보기 카드 ─────────────────── */
+.feature{
+  display:block;
+  background:linear-gradient(150deg, rgba(255,214,10,.13), rgba(245,106,31,.07) 55%, rgba(255,255,255,.04));
+  border:1px solid rgba(255,214,10,.42);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 10px 28px rgba(0,0,0,.28);
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.feature:active{transform:scale(.978)}
+@media (hover:hover){
+  .feature:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 14px 32px rgba(0,0,0,.4)}
+}
+.feature__thumb{position:relative;aspect-ratio:16/9;background:#0a142b;overflow:hidden}
+.feature__thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+@media (hover:hover){.feature:hover .feature__thumb img{transform:scale(1.04)}}
+.feature__badge{
+  position:absolute;top:10px;right:10px;
+  padding:4px 9px;border-radius:8px;
+  font-size:10.5px;font-weight:800;letter-spacing:-.1px;
+  background:linear-gradient(135deg,var(--orange),var(--gold));color:#23120A;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.feature__body{padding:12px 14px 14px}
+.feature__kicker{margin:0 0 4px;font-size:11px;font-weight:800;color:var(--gold);letter-spacing:-.1px}
+.feature__title{margin:0 0 5px;font-size:15.5px;font-weight:800;line-height:1.36;letter-spacing:-.45px}
+.feature__desc{margin:0;font-size:12px;line-height:1.5;color:var(--txt-dim);letter-spacing:-.2px}
+
 @media (max-width:400px){
   .avatar{width:66px;height:66px}
   .profile{gap:11px;padding:22px 0 18px}
@@ -344,6 +373,8 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
   color:rgba(255,255,255,.78);
 }
 .footer .ball{display:inline-block;font-size:15px;transform:translateY(1px)}
+.footer__contact{margin:8px 0 0;font-size:11.5px;font-weight:600;letter-spacing:-.1px;color:var(--txt-dim2)}
+.footer__contact a{color:var(--txt-dim);text-decoration:underline;text-underline-offset:2px}
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -386,6 +417,24 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
   </header>
 
   <main>
+    <section class="section" aria-labelledby="marathonTitle">
+      <div class="section__head">
+        <h2 class="section__title" id="marathonTitle">🏈 입문 추천 · 몰아보기</h2>
+        <p class="section__sub">1~8화 한 번에 정리</p>
+      </div>
+      <a class="feature" href="https://www.youtube.com/watch?v=adWorlni4Us" target="_blank" rel="noopener">
+        <div class="feature__thumb">
+          <img src="assets/thumb_marathon.jpg" alt="이거 하나로 NFL 끝! 오늘부터 미식축구 1~8화 몰아보기 썸네일" loading="eager" width="800" height="450">
+          <span class="feature__badge">입문 추천</span>
+        </div>
+        <div class="feature__body">
+          <p class="feature__kicker">처음 시작한다면 이 영상부터</p>
+          <p class="feature__title">1~8화 몰아보기 · 이거 하나로 NFL 끝!</p>
+          <p class="feature__desc">슈퍼볼부터 턴오버까지, 기초 입문 8편을 한 번에 정리</p>
+        </div>
+      </a>
+    </section>
+
     <section class="section">
       <div class="section__head">
         <h2 class="section__title">👀 처음 봐도 재밌는 미식축구</h2>
@@ -536,6 +585,7 @@ textarea#body:focus{border-color:rgba(255,214,10,.55);background:rgba(255,255,25
 
   <footer class="footer">
     모두가 미식축구 보는 그날까지, 오늘부터 미식축구! <span class="ball">🏈</span>
+    <p class="footer__contact">채널 문의 · <a href="mailto:nflfromtoday@outlook.com">nflfromtoday@outlook.com</a></p>
   </footer>
 </div>
 
