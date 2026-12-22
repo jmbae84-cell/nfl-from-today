@@ -225,4 +225,96 @@ r = client.post("/api/questions/%d/reply" % _hq, data=json.dumps({"reply": ""}),
                 content_type="application/json", headers={"X-Admin-Token": "test-admin-token"})
 check("답글 비우면 삭제", r.status_code == 200 and r.get_json()["item"]["reply"] is None, r.data[:160])
 
+# ───────── 18. 익명 퀴즈 카운터 (/api/quiz/event, /api/quiz/stats) ─────────
+ORIGIN = "https://jmbae84-cell.github.io"
+
+
+def quiz_post(payload, headers=None):
+    h = {"Origin": ORIGIN}
+    h.update(headers or {})
+    if isinstance(payload, str):
+        return client.post("/api/quiz/event", data=payload, content_type="application/json", headers=h)
+    return client.post("/api/quiz/event", data=json.dumps(payload),
+                       content_type="application/json", headers=h)
+
+
+r = client.get("/api/quiz/stats")
+d = r.get_json()
+check("퀴즈 통계 초기값 0 (토큰 없이 공개 읽기)",
+      r.status_code == 200 and d == {"ok": True, "views": 0, "starts": 0, "completes": 0, "top_teams": []}, d)
+
+r = quiz_post({"event": "view"})
+check("view 기록 200", r.status_code == 200 and r.get_json() == {"ok": True}, r.data[:160])
+r = quiz_post({"event": "start"})
+check("start 기록 200", r.status_code == 200 and r.get_json()["ok"] is True, r.data[:160])
+r = quiz_post({"event": "complete", "team": "buf"})
+check("complete+팀 코드 기록 200", r.status_code == 200 and r.get_json()["ok"] is True, r.data[:160])
+r = quiz_post({"event": "complete", "team": "bills"})
+check("complete+영문 별명(bills→buf) 기록 200", r.status_code == 200, r.data[:160])
+r = quiz_post({"event": "complete"})
+check("complete 팀 생략 허용", r.status_code == 200, r.data[:160])
+r = quiz_post({"event": "view", "team": "buf"})
+check("view에 팀이 와도 팀 집계엔 넣지 않음", r.status_code == 200, r.data[:160])
+
+r = quiz_post({"event": "complete", "team": "not-a-team"})
+check("모르는 팀 400 bad_team", r.status_code == 400 and r.get_json()["code"] == "bad_team", r.data[:160])
+r = quiz_post({"event": "complete", "team": "a" * 40})
+check("긴 팀 값 400 bad_team", r.status_code == 400 and r.get_json()["code"] == "bad_team", r.data[:160])
+r = quiz_post({"event": "hack"})
+check("허용되지 않은 이벤트 400 bad_event", r.status_code == 400 and r.get_json()["code"] == "bad_event", r.data[:160])
+r = quiz_post({})
+check("이벤트 없음 400 bad_event", r.status_code == 400 and r.get_json()["code"] == "bad_event", r.data[:160])
+r = quiz_post(["view"])
+check("객체 아닌 본문 400 bad_json", r.status_code == 400 and r.get_json()["code"] == "bad_json", r.data[:160])
+r = quiz_post("{not json")
+check("깨진 JSON 400 bad_json", r.status_code == 400 and r.get_json()["code"] == "bad_json", r.data[:160])
+
+r = client.get("/api/quiz/stats")
+d = r.get_json()
+check("퀴즈 집계 views/starts/completes", r.status_code == 200 and d["views"] == 2 and d["starts"] == 1 and d["completes"] == 3, d)
+check("퀴즈 집계 top_teams", d["top_teams"] == [{"team": "buf", "name": "버펄로 빌스", "count": 2}], d)
+
+# 저장되는 건 event·team·n 세 컬럼뿐 (IP·쿠키·기기 정보 없음)
+_conn = server.store._conn()
+try:
+    if server.store.is_pg:
+        with _conn.cursor() as _cur:
+            _cur.execute("SELECT * FROM quiz_counts LIMIT 1")
+            _cols = tuple(col.name for col in _cur.description)
+    else:
+        _cur = _conn.execute("SELECT * FROM quiz_counts LIMIT 1")
+        _cols = tuple(col[0] for col in _cur.description)
+        _cur.fetchall()
+        _cur.close()
+finally:
+    _conn.close()
+check("quiz_counts 컬럼은 event·team·n 뿐", set(_cols) == {"event", "team", "n"}, _cols)
+
+# CORS: 퀴즈 출처(GitHub Pages)만 허용, preflight OPTIONS 포함
+r = client.options("/api/quiz/event", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST",
+                                                  "Access-Control-Request-Headers": "content-type"})
+check("preflight OPTIONS 200 + CORS", r.status_code in (200, 204) and r.headers.get("Access-Control-Allow-Origin") == ORIGIN
+      and "POST" in r.headers.get("Access-Control-Allow-Methods", "")
+      and "content-type" in r.headers.get("Access-Control-Allow-Headers", "").lower(), (r.status_code, dict(r.headers)))
+r = quiz_post({"event": "view"})
+check("POST 응답 CORS 허용 출처", r.headers.get("Access-Control-Allow-Origin") == ORIGIN, dict(r.headers))
+r = client.get("/api/quiz/stats", headers={"Origin": ORIGIN})
+check("GET 통계 응답 CORS 허용 출처", r.headers.get("Access-Control-Allow-Origin") == ORIGIN, dict(r.headers))
+r = quiz_post({"event": "view"}, headers={"Origin": "https://evil.example"})
+check("다른 출처엔 CORS 헤더 없음", "Access-Control-Allow-Origin" not in r.headers, dict(r.headers))
+
+r = quiz_post({"event": "view", "pad": "x" * 1100})
+check("1024바이트 초과 본문 413 too_large", r.status_code == 413 and r.get_json()["code"] == "too_large", r.data[:160])
+
+# 도배 방지(메모리에서만 IP당 1분 120건): 넘으면 429
+server._quiz_hits.clear()
+_all_ok = True
+for _ in range(server.QUIZ_RATE_MAX):
+    if quiz_post({"event": "view"}).status_code != 200:
+        _all_ok = False
+        break
+r = quiz_post({"event": "view"})
+check("분당 한도까지 200 / 초과 429", _all_ok and r.status_code == 429 and r.get_json()["code"] == "rate", r.data[:160])
+server._quiz_hits.clear()
+
 print("\nALL %d CHECKS PASSED" % ok_count)

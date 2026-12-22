@@ -26,7 +26,7 @@ index.html          링크 허브 + 게시판 화면 (CSS·JS 인라인, 외부 
 admin.html          질문 관리 화면 (/admin, 검색엔진 noindex)
 server.py           Flask 서버 — 페이지 제공 + 질문 API
 requirements.txt    Flask, gunicorn, psycopg2-binary
-tests/test_api.py   API 테스트 (임시 SQLite로 59개 항목 검사)
+tests/test_api.py   API 테스트 (임시 SQLite로 81개 항목 검사)
 assets/             프로필·썸네일(1~10화·몰아보기)·공유 이미지
 data/               로컬 SQLite 저장 위치 (git 제외)
 ```
@@ -41,11 +41,28 @@ data/               로컬 SQLite 저장 위치 (git 제외)
 | POST | `/api/questions/<id>/status` | `{"status":"hidden"|"ok"}` 숨김/복구 |
 | GET | `/api/admin/questions` | 숨김 포함 목록 (관리자) |
 | GET | `/api/admin/export` | 전체 질문 JSON 내보내기·백업 (관리자) |
+| POST | `/api/quiz/event` | 익명 퀴즈 카운터 이벤트 `{"event":"view"\|"start"\|"complete", "team":"buf"(complete만, 선택)}` |
+| GET | `/api/quiz/stats` | 익명 퀴즈 집계 `{ok, views, starts, completes, top_teams:[{team,name,count}]}` (공개 읽기) |
 | GET | `/healthz` | 상태·DB 종류·질문 수 |
 
 도배·빈 글 방지: 같은 IP 10분 3건 / 하루 15건, 허니팟 입력칸, 제출 시간 1.2초 미만 차단,
 2~500자 제한, 링크 2개 이상·광고성 키워드 차단, 제어문자 제거. IP는 원문 대신
 솔트 해시로만 저장합니다(솔트는 DB에 자동 생성·보관).
+
+### 익명 퀴즈 카운터 (`quiz_counts` 테이블)
+
+「나의 NFL 마음의 고향 찾기」 퀴즈(`https://jmbae84-cell.github.io/nfl-hometown-quiz/`)가
+페이지 로드(`view`)·테스트 시작(`start`)·결과 완료(`complete` + 1순위 팀)를 보내면
+`quiz_counts(event, team, n)`에 **횟수만 1씩** 더합니다. 개인정보(IP·쿠키·이메일·기기 ID)는
+저장하지 않고, 저장되는 값은 이벤트 이름·팀 코드·숫자뿐입니다.
+
+- `event`: `view` / `start` / `complete`만 허용(그 밖에는 400 `bad_event`).
+- `team`: `complete`일 때만, 퀴즈의 팀 코드 32개(`ari, atl, … buf, … was`) 또는 영문 별명(`bills` 등)을
+  팀 코드로 바꿔 저장. 모르는 값·32자를 넘는 값은 400 `bad_team`.
+- 본문 1024바이트 초과 413, 도배 방지는 메모리에서만 IP당 1분 120건(저장 안 함).
+- CORS: `https://jmbae84-cell.github.io` 출처에만 허용(preflight `OPTIONS` 포함).
+- `GET /api/quiz/stats`는 개인정보가 없는 익명 숫자뿐이라 공개로 읽습니다(관리자 토큰 불필요).
+- 테이블은 서버 시작 시 `CREATE TABLE IF NOT EXISTS`로 자동 생성됩니다(Postgres·SQLite 둘 다).
 
 ## 저장소
 
@@ -105,7 +122,7 @@ python3 tests/test_api.py                   # API 테스트
 
 ## 테스트 메모
 
-- `tests/test_api.py` — 임시 SQLite로 59개 항목 검사 (기본)
+- `tests/test_api.py` — 임시 SQLite로 81개 항목 검사 (기본)
 - `tests/test_postgres.py` — 임시 Postgres(pgserver)를 띄워 같은 검사를 Postgres 경로로 실행.
   컨테이너처럼 uid에 passwd 항목이 없는 환경에서는 `initdb`가 실패할 수 있음(일반 사용자 환경에서 실행).
 

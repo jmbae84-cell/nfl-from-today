@@ -7,6 +7,8 @@
         POST /api/questions/<id>/reply 관리자 답글 (X-Admin-Token)
         POST /api/questions/<id>/status 숨김/복구 (X-Admin-Token)
         GET  /api/admin/questions      숨김 포함 전체 목록 (X-Admin-Token)
+        POST /api/quiz/event           익명 퀴즈 카운터 (view/start/complete, 팀 코드)
+        GET  /api/quiz/stats           익명 퀴즈 집계 (공개 읽기, 개인정보 없음)
         GET  /healthz                  상태 확인
 
 저장소: 환경변수 DATABASE_URL(Postgres)이 있으면 Postgres,
@@ -17,6 +19,8 @@
 import hashlib
 import hmac
 import os
+import time
+from collections import deque
 import re
 import secrets
 import sqlite3
@@ -40,6 +44,39 @@ MIN_BODY, MAX_BODY, MAX_NAME, MAX_REPLY = 2, 500, 20, 1000
 PAGE_DEFAULT, PAGE_MAX = 20, 50
 RATE_SHORT_SEC, RATE_SHORT_MAX = 600, 3      # 10분에 3개
 RATE_LONG_SEC, RATE_LONG_MAX = 86400, 15     # 하루 15개
+
+# 익명 퀴즈 카운터: 퀴즈(nfl-hometown-quiz)의 팀 코드 32개 → 한글 팀 이름.
+# 저장소에는 이벤트 종류('view'/'start'/'complete'), 팀 코드, 횟수만 남긴다.
+QUIZ_TEAMS = {
+    "ari": "애리조나 카디널스", "atl": "애틀랜타 팰컨스", "bal": "볼티모어 레이븐스",
+    "buf": "버펄로 빌스", "car": "캐롤라이나 팬서스", "chi": "시카고 베어스",
+    "cin": "신시내티 벵골스", "cle": "클리블랜드 브라운스", "dal": "댈러스 카우보이스",
+    "den": "덴버 브롱코스", "det": "디트로이트 라이온스", "gb": "그린베이 패커스",
+    "hou": "휴스턴 텍산스", "ind": "인디애나폴리스 콜츠", "jax": "잭슨빌 재규어스",
+    "kc": "캔자스시티 치프스", "lv": "라스베이거스 레이더스", "lac": "로스앤젤레스 차저스",
+    "lar": "로스앤젤레스 램스", "mia": "마이애미 돌핀스", "min": "미네소타 바이킹스",
+    "ne": "뉴잉글랜드 패트리어츠", "no": "뉴올리언스 세인츠", "nyg": "뉴욕 자이언츠",
+    "nyj": "뉴욕 제츠", "phi": "필라델피아 이글스", "pit": "피츠버그 스틸러스",
+    "sf": "샌프란시스코 포티나이너스", "sea": "시애틀 시호크스", "tb": "탬파베이 버커니언스",
+    "ten": "테네시 타이탄스", "was": "워싱턴 커맨더스",
+}
+# 팀 코드 대신 영문 별명(예: bills)을 보내도 같은 팀으로 받아 준다.
+QUIZ_TEAM_ALIASES = {
+    "cardinals": "ari", "falcons": "atl", "ravens": "bal", "bills": "buf",
+    "panthers": "car", "bears": "chi", "bengals": "cin", "browns": "cle",
+    "cowboys": "dal", "broncos": "den", "lions": "det", "packers": "gb",
+    "texans": "hou", "colts": "ind", "jaguars": "jax", "chiefs": "kc",
+    "raiders": "lv", "chargers": "lac", "rams": "lar", "dolphins": "mia",
+    "vikings": "min", "patriots": "ne", "saints": "no", "giants": "nyg",
+    "jets": "nyj", "eagles": "phi", "steelers": "pit", "49ers": "sf",
+    "seahawks": "sea", "buccaneers": "tb", "titans": "ten", "commanders": "was",
+}
+QUIZ_EVENTS = ("view", "start", "complete")
+QUIZ_ORIGIN = "https://jmbae84-cell.github.io"   # 퀴즈가 올라가 있는 GitHub Pages 출처
+QUIZ_BODY_MAX = 1024                            # 이벤트 본문 최대 바이트
+QUIZ_RATE_WINDOW_SEC, QUIZ_RATE_MAX = 60, 120   # 메모리에서만: IP당 1분 120건
+_quiz_hits = {}
+_quiz_lock = threading.Lock()
 
 URL_RE = re.compile(r"(https?://|www\.)", re.I)
 CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -96,6 +133,13 @@ class Store:
             "CREATE INDEX IF NOT EXISTS idx_questions_created ON questions(created_at)",
             "CREATE INDEX IF NOT EXISTS idx_questions_ip ON questions(ip_hash, created_at)",
             "CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)",
+            # 익명 퀴즈 카운터: 이벤트·팀·횟수만. IP·쿠키·기기 정보는 저장하지 않는다.
+            """CREATE TABLE IF NOT EXISTS quiz_counts(
+                   event TEXT NOT NULL,
+                   team TEXT NOT NULL DEFAULT '',
+                   n BIGINT NOT NULL DEFAULT 0,
+                   PRIMARY KEY (event, team)
+               )""",
         ]
         if self.is_pg:
             conn = self._conn()
@@ -244,6 +288,49 @@ class Store:
         finally:
             conn.close()
 
+    def quiz_inc(self, event, team=""):
+        """익명 카운터 1 증가 (없는 행이면 만들어 1)."""
+        sql = ("INSERT INTO quiz_counts(event, team, n) VALUES (?, ?, 1) "
+               "ON CONFLICT(event, team) DO UPDATE SET n = quiz_counts.n + 1")
+        conn = self._conn()
+        try:
+            if self.is_pg:
+                with conn, conn.cursor() as cur:
+                    cur.execute(self._q(sql), (event, team))
+            else:
+                with self._lock, conn:
+                    conn.execute(sql, (event, team))
+        finally:
+            conn.close()
+
+    def quiz_stats(self):
+        sql = "SELECT event, team, n FROM quiz_counts"
+        conn = self._conn()
+        try:
+            if self.is_pg:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    rows = cur.fetchall()
+            else:
+                rows = conn.execute(sql).fetchall()
+        finally:
+            conn.close()
+        views = starts = completes = 0
+        teams = {}
+        for event, team, n in rows:
+            n = int(n or 0)
+            if event == "view":
+                views += n
+            elif event == "start":
+                starts += n
+            elif event == "complete":
+                completes += n
+                if team:
+                    teams[team] = teams.get(team, 0) + n
+        top = [{"team": code, "name": QUIZ_TEAMS.get(code, code), "count": cnt}
+               for code, cnt in sorted(teams.items(), key=lambda kv: (-kv[1], kv[0]))]
+        return {"views": views, "starts": starts, "completes": completes, "top_teams": top}
+
     def posts_since(self, ip_hash, seconds):
         cutoff = (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat(timespec="seconds")
         sql = "SELECT COUNT(*) FROM questions WHERE ip_hash = ? AND created_at >= ?"
@@ -280,6 +367,35 @@ def clean(text, limit):
 
 def fail(message, code, status=400):
     return jsonify({"ok": False, "code": code, "error": message}), status
+
+
+def quiz_team_code(raw):
+    """팀 코드(예: buf)나 영문 별명(예: bills)을 팀 코드로 바꾼다. 모르는 값이면 None."""
+    key = raw.strip().lower()
+    if key in QUIZ_TEAMS:
+        return key
+    return QUIZ_TEAM_ALIASES.get(key)
+
+
+def quiz_rate_ok():
+    """도배 방지: IP별 1분 제한. IP는 저장하지 않고 이 메모리 안에서만 잠깐 쓴다."""
+    now = time.monotonic()
+    ip = client_ip()
+    with _quiz_lock:
+        hits = _quiz_hits.get(ip)
+        if hits is None:
+            hits = _quiz_hits[ip] = deque()
+        while hits and now - hits[0] > QUIZ_RATE_WINDOW_SEC:
+            hits.popleft()
+        if len(hits) >= QUIZ_RATE_MAX:
+            return False
+        hits.append(now)
+        if len(_quiz_hits) > 5000:  # 오래된 항목 정리 (메모리 보호)
+            for key in list(_quiz_hits):
+                old = _quiz_hits[key]
+                if not old or now - old[-1] > QUIZ_RATE_WINDOW_SEC:
+                    _quiz_hits.pop(key, None)
+        return True
 
 
 def admin_enabled():
@@ -414,6 +530,44 @@ def api_admin_export():
                     "count": len(items), "items": items})
 
 
+@app.post("/api/quiz/event")
+def api_quiz_event():
+    """익명 퀴즈 이벤트 1건 기록: view / start / complete(+1순위 팀, 선택).
+
+    받는 정보는 event와 team뿐이다. IP·쿠키·기기 정보는 저장하지 않는다.
+    """
+    if (request.content_length or 0) > QUIZ_BODY_MAX:
+        return fail("요청이 너무 커요.", "too_large", 413)
+    if not quiz_rate_ok():
+        return fail("잠깐 쉬었다가 다시 보내주세요.", "rate", 429)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return fail("JSON 본문이 필요해요.", "bad_json", 400)
+    raw_event = data.get("event")
+    event = raw_event.strip().lower() if isinstance(raw_event, str) else ""
+    if event not in QUIZ_EVENTS:
+        return fail("event는 view, start, complete 중 하나여야 해요.", "bad_event", 400)
+    team = ""
+    if event == "complete":
+        raw_team = data.get("team")
+        if raw_team not in (None, ""):
+            if not isinstance(raw_team, str) or len(raw_team) > 32:
+                return fail("team 값이 올바르지 않아요.", "bad_team", 400)
+            team = quiz_team_code(raw_team) or ""
+            if not team:
+                return fail("알 수 없는 team이에요.", "bad_team", 400)
+    store.quiz_inc(event, team)
+    return jsonify({"ok": True})
+
+
+@app.get("/api/quiz/stats")
+def api_quiz_stats():
+    """익명 퀴즈 집계. 개인정보가 없는 숫자·팀 이름뿐이라 공개로 읽는다."""
+    stats = store.quiz_stats()
+    return jsonify({"ok": True, "views": stats["views"], "starts": stats["starts"],
+                    "completes": stats["completes"], "top_teams": stats["top_teams"]})
+
+
 @app.get("/healthz")
 def healthz():
     try:
@@ -456,6 +610,13 @@ def add_headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    # 퀴즈(GitHub Pages)에서 익명 카운터 API를 부를 수 있게 그 출처만 허용한다.
+    if request.path.startswith("/api/quiz/") and request.headers.get("Origin") == QUIZ_ORIGIN:
+        resp.headers["Access-Control-Allow-Origin"] = QUIZ_ORIGIN
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Max-Age"] = "86400"
+        resp.headers.add("Vary", "Origin")
     return resp
 
 
